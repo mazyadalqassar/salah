@@ -118,10 +118,42 @@ button.kid{width:100%;text-align:start}
 .burst{position:fixed;pointer-events:none;inset:0;z-index:9}
 .burst i{position:absolute;width:26px;height:26px;animation:fly 1s ease-out forwards}
 @keyframes fly{from{transform:translate(0,0) scale(.4);opacity:1}to{transform:translate(var(--x),var(--y)) scale(1.2) rotate(200deg);opacity:0}}
-@media(prefers-reduced-motion:reduce){.burst{display:none}.p{transition:none}}
+/* ---- 3D + motion layer ---- */
+#bg3d{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
+body{background:radial-gradient(120% 70% at 85% -10%,color-mix(in srgb,var(--k) 28%,var(--bg)) 0%,var(--bg) 55%) fixed,var(--bg)}
+.wrap{position:relative;z-index:1}
+.p,.ch,.rw2,.grid,.beh,.kid,.rules{box-shadow:0 10px 24px -16px rgb(0 0 0 / .35)}
+.p,.kid,.btn,.opt,.bh,.daynav button,.gear,.back{transition:transform .28s cubic-bezier(.3,1.7,.5,1),box-shadow .2s}
+.p:active,.kid:active,.btn:active,.opt:active,.bh:active,.daynav button:active,.gear:active{transform:scale(.94)}
+@media(hover:hover){.p:hover,.kid:hover,.rw2:hover{transform:translateY(-3px)}}
+.enter .anim{animation:rise .6s cubic-bezier(.2,.9,.3,1.25) both;animation-delay:calc(var(--i,0)*55ms)}
+@keyframes rise{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
+.p.now{animation:glow 2.2s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 4px color-mix(in srgb,var(--k) 22%,transparent)}50%{box-shadow:0 0 0 10px color-mix(in srgb,var(--k) 8%,transparent),0 0 26px color-mix(in srgb,var(--k) 45%,transparent)}}
+.p.now .chk{animation:spin 6s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.pop{animation:wig .7s cubic-bezier(.3,1.6,.5,1)}.pop .chk{animation:popc .6s cubic-bezier(.3,1.8,.5,1)}
+@keyframes popc{0%{transform:scale(0)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes wig{0%{transform:scale(.96)}30%{transform:scale(1.04) rotate(-1deg)}60%{transform:scale(.99) rotate(1deg)}100%{transform:none}}
+.pts{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--k),color-mix(in srgb,var(--k) 65%,#000))}
+.pts::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgb(255 255 255 / .28) 50%,transparent 65%);transform:translateX(-100%);animation:sheen 4.5s ease-in-out infinite}
+@keyframes sheen{0%,55%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.pts b{display:inline-block}.pts b.bump{animation:bump .5s cubic-bezier(.3,1.8,.5,1)}@keyframes bump{50%{transform:scale(1.25)}}
+.kid .av{animation:bob 3s ease-in-out infinite}.kid:nth-child(2) .av{animation-delay:-1s}.kid:nth-child(3) .av{animation-delay:-2s}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}
+.kid{position:relative;overflow:hidden}.kid::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,rgb(255 255 255 / .22) 50%,transparent 60%);transform:translateX(-120%);animation:sheen 6s ease-in-out infinite}
+.sky .sunglow{transform-box:fill-box;transform-origin:center;animation:sunp 3s ease-in-out infinite}@keyframes sunp{50%{transform:scale(1.25);opacity:.2}}
+.sky .tw{animation:tw 2.4s ease-in-out infinite}@keyframes tw{50%{opacity:.15}}
+.sky .cl{animation:drift 40s linear infinite}@keyframes drift{from{transform:translateX(-120px)}to{transform:translateX(520px)}}
+.bar i,.ch .pb i,.rw2 .pb i{transition:width .8s cubic-bezier(.2,.9,.3,1)}
+.enter .bar i,.enter .ch .pb i,.enter .rw2 .pb i{animation:fill 1.1s .25s cubic-bezier(.2,.9,.3,1) both}@keyframes fill{from{width:0}}
+.top h1{animation:none}.enter .top h1{animation:rise .6s cubic-bezier(.2,.9,.3,1.3) both}
+.sheet.open .in{animation:sheetup .38s cubic-bezier(.2,.9,.3,1.15)}@keyframes sheetup{from{transform:translateY(100%)}}
+.win.open .box{animation:winpop .55s cubic-bezier(.3,1.7,.5,1)}@keyframes winpop{from{transform:scale(.4) rotate(-8deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.burst{display:none}.p{transition:none}*,*::before,*::after{animation:none!important;transition:none!important}#bg3d{display:none}}
 </style>
 </head>
 <body>
+<canvas id="bg3d" aria-hidden="true"></canvas>
 <div class="wrap" id="app"></div>
 <div class="sheet" id="sheet"><div class="in" id="sheetIn"></div></div>
 <div class="burst" id="burst"></div>
@@ -216,7 +248,7 @@ const giftIcon=c=>`<svg viewBox="0 0 24 24" width="32" height="32"><rect x="3" y
 let seen={};try{seen=JSON.parse(localStorage.getItem('salah-won')||'{}')}catch(e){}
 function checkWins(kid){if(!kid||!KIDS[kid]||owner!==kid)return;const ws=weekStart(prayerDay(Date.now())),w=weekStats(kid,ws);
 for(const c of w.ch){const k=kid+'_'+ws+'_'+c.id;if(c.won&&!seen[k]){seen[k]=1;try{localStorage.setItem('salah-won',JSON.stringify(seen))}catch(e){}showWin(c);return}}}
-function showWin(c){document.getElementById('winBox').innerHTML=`<div style="width:70px;height:70px;margin:0 auto">${star()}</div><h2>مبروك! خلّصت تحدي «${c.t}»</h2><b>+${c.rw}</b><p>نقطة زيادة لك هالأسبوع</p><button data-close>يا سلام!</button>`;document.getElementById('win').classList.add('open');burst();setTimeout(burst,500)}
+function showWin(c){document.getElementById('winBox').innerHTML=`<div style="width:70px;height:70px;margin:0 auto">${star()}</div><h2>مبروك! خلّصت تحدي «${c.t}»</h2><b>+${c.rw}</b><p>نقطة زيادة لك هالأسبوع</p><button data-close>يا سلام!</button>`;document.getElementById('win').classList.add('open');lastTap=[innerWidth/2,innerHeight/2];burst('big');chime('win');setTimeout(()=>burst('big'),600)}
 document.getElementById('win').addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.id==='win')document.getElementById('win').classList.remove('open')});
 
 /* ---------- drawing ---------- */
@@ -236,7 +268,8 @@ const pts=PR.map(p=>p.k==='fajr'?[x1+28,150,1]:p.k==='isha'?[x0-28,150,1]:[...at
 const sx=now>t.sunrise&&now<t.maghrib?at((now-t.sunrise)/span):null;
 return `<svg viewBox="0 0 ${W} 180" preserveAspectRatio="xMidYMid meet"><path d="M${x0} 150 Q ${W/2} -70 ${x1} 150" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
 <rect y="150" width="${W}" height="30" style="fill:light-dark(#e9d3a6,#0b1424)"/>
-${sx?`<circle cx="${sx[0]}" cy="${sx[1]}" r="22" fill="#ffd34d" opacity=".35"/><circle cx="${sx[0]}" cy="${sx[1]}" r="14" fill="#ffc83d"/>`:`<path d="M300 40a16 16 0 1 0 12 26a13 13 0 1 1-12-26z" fill="#ffe08a"/>`}
+${(()=>{const night=!sx;const ph=(Date.now()/1000);return night?[...Array(18)].map((_,i)=>`<circle class="tw" cx="${(i*83)%380+10}" cy="${(i*47)%110+12}" r="${i%3?1.3:2}" fill="#fff" style="animation-delay:-${(i*0.37+ph)%2.4}s"/>`).join(''):[0,1].map(i=>`<g class="cl" style="animation-delay:-${(ph+i*20)%40}s" opacity=".85"><ellipse cx="0" cy="${30+i*28}" rx="26" ry="9" fill="#fff"/><ellipse cx="14" cy="${24+i*28}" rx="16" ry="10" fill="#fff"/><ellipse cx="-12" cy="${27+i*28}" rx="12" ry="8" fill="#fff"/></g>`).join('')})()}
+${sx?`<circle class="sunglow" cx="${sx[0]}" cy="${sx[1]}" r="22" fill="#ffd34d" opacity=".35"/><circle cx="${sx[0]}" cy="${sx[1]}" r="14" fill="#ffc83d"/>`:`<path d="M300 40a16 16 0 1 0 12 26a13 13 0 1 1-12-26z" fill="#ffe08a"/>`}
 ${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#fff" stroke="var(--k)" stroke-width="3"/><text x="${p[0]+(PR[i].k==='fajr'?8:PR[i].k==='isha'?-8:0)}" y="${p[2]?p[1]+24:p[1]-12}" text-anchor="${PR[i].k==='fajr'?'start':PR[i].k==='isha'?'end':'middle'}" font-size="14" font-weight="700" style="fill:light-dark(#20304d,#e9e1cc)" font-family="Baloo Bhaijaan 2,sans-serif">${PR[i].n}</text>`).join('')}</svg>`}
 
 /* ---------- views ---------- */
@@ -244,7 +277,14 @@ let view='home',off=0;
 const app=document.getElementById('app'),sheet=document.getElementById('sheet'),sheetIn=document.getElementById('sheetIn');
 let owner=null;try{owner=localStorage.getItem('salah-owner')}catch(e){}
 const setOwner=o=>{owner=o;try{o?localStorage.setItem('salah-owner',o):localStorage.removeItem('salah-owner')}catch(e){}};
-function route(){const h=location.hash.slice(1);view=!owner?'home':owner==='parents'?(KIDS[h]?h:'parents'):owner;off=0;closeSheet();render();scrollTo(0,0)}
+function route(){const h=location.hash.slice(1);view=!owner?'home':owner==='parents'?(KIDS[h]?h:'parents'):owner;off=0;closeSheet();enterAnim();render();scrollTo(0,0)}
+let justMarked=null,lastTap=[innerWidth/2,innerHeight/2],shownPts=null,enterT=0;
+document.addEventListener('pointerdown',e=>{lastTap=[e.clientX,e.clientY]},true);
+function enterAnim(){app.classList.add('enter');clearTimeout(enterT);enterT=setTimeout(()=>app.classList.remove('enter'),1600)}
+function afterRender(){app.querySelectorAll('.anim').forEach((el,i)=>el.style.setProperty('--i',Math.min(i,14)));
+const b=app.querySelector('.pts b');if(b){const t=+b.textContent;if(shownPts!==null&&t!==shownPts&&!isNaN(t)){const from=shownPts,st=performance.now();b.classList.add('bump');const step=n=>{const k=Math.min(1,(n-st)/700);b.textContent=Math.round(from+(t-from)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}shownPts=t}
+try{window.salah3d&&window.salah3d.setColor(getComputedStyle(document.documentElement).getPropertyValue('--k').trim())}catch(e){}}
+let actx=null;function chime(kind){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const notes=kind==='win'?[523,659,784,1047]:kind==='late'?[440,523]:[659,988];notes.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+i*0.09;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.45);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.5)})}catch(e){}try{navigator.vibrate&&navigator.vibrate(kind==='win'?[40,60,40]:25)}catch(e){}}
 const rec=(kid,day)=>data[kid+'_'+day]||{};
 const pts=v=>v==='on'?2:v==='late'?1:0;
 function weekStars(kid,today){let s=0,on=0;for(let i=0;i<7;i++){const r=rec(kid,shift(today,-i));for(const p of PR){s+=pts(r[p.k]);if(r[p.k]==='on')on++}}return{s,on}}
@@ -253,8 +293,8 @@ function home(){return `<div class="top"><h1>صلاتي نور</h1></div>
 <div class="sky">${skySvg(prayerDay(Date.now()),Date.now())}</div>
 <p style="margin:0;font-size:21px;font-weight:800">هذا الجهاز لمين؟</p>
 <p style="margin:0 0 8px;color:var(--soft);font-size:15px">بابا أو ماما يختارون مرة وحدة بالرقم السري، وبعدها الجهاز يفتح على صفحة صاحبه على طول.</p>
-<div class="kids">${Object.entries(KIDS).map(([id,k])=>`<button class="kid" data-own="${id}" style="--kc:${k.c}"><span class="av">${k.a}</span><span>${k.n}<small>${k.g}</small></span></button>`).join('')}
-<button class="kid par" data-own="parents"><span class="av" style="background:var(--line);font-size:22px;color:var(--ink)">و</span><span>جهاز الوالدين<small style="color:var(--soft)">متابعة الأسبوع لكل العيال</small></span></button></div>
+<div class="kids">${Object.entries(KIDS).map(([id,k])=>`<button class="kid anim" data-own="${id}" style="--kc:${k.c}"><span class="av">${k.a}</span><span>${k.n}<small>${k.g}</small></span></button>`).join('')}
+<button class="kid par anim" data-own="parents"><span class="av" style="background:var(--line);font-size:22px;color:var(--ink)">و</span><span>جهاز الوالدين<small style="color:var(--soft)">متابعة الأسبوع لكل العيال</small></span></button></div>
 <p class="note">أوقات الصلاة تقريبية حسب مدينة الكويت</p>`}
 
 function kidView(id){const K=KIDS[id],now=Date.now(),today=prayerDay(now),day=shift(today,-off),w=windows(day),r=rec(id,day),dn=dayName(day),ws=weekStars(id,today);
@@ -267,22 +307,22 @@ else if(v==='late'){cls='late';st=`<div class="chk">${tick}</div>${K.big?stars(1
 else if(locked){cls='lock';st=`<div class="chk"></div>${K.big?'':'بعد '+dur(s-now)}`}
 else if(cur){cls='now';st=`<div class="chk" style="border-color:var(--k)"></div>${K.big?'الحين!':'حان وقتها!'}`}
 else st=`<div class="chk"></div>${K.big?'':'صليتها؟'}`;
-return `<button class="p ${cls}" data-p="${p.k}" ${locked?'aria-disabled="true"':''}>${icon(p.k)}<span><span class="nm">${p.n}</span><br><span class="tm">${fmt(s)}${K.big?'':' — '+fmt(e)}</span></span><span class="st">${st}</span></button>`}).join('');
+return `<button class="p anim ${cls} ${justMarked===p.k?'pop':''}" data-p="${p.k}" ${locked?'aria-disabled="true"':''}>${icon(p.k)}<span><span class="nm">${p.n}</span><br><span class="tm">${fmt(s)}${K.big?'':' — '+fmt(e)}</span></span><span class="st">${st}</span></button>`}).join('');
 const done=PR.filter(p=>r[p.k]).length;
 return `<div class="top">${owner==='parents'?'<a class="back" href="#parents" aria-label="رجوع"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></svg></a>':''}<h1 style="color:var(--k)">صلاة ${K.n}</h1>${owner==='parents'?'':'<button class="gear" data-gear aria-label="الإعدادات"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>'}</div>
 <div class="sky">${skySvg(day,off?0:now)}${next?`<span class="nxt">${next.n} بعد ${dur(w[next.k][0]-now)}</span>`:''}</div>
 <div class="daynav"><button id="prev" ${off>=6?'disabled':''} aria-label="اليوم اللي قبل">›</button><b>${off===0?'اليوم':off===1?'أمس':dn.w}<small>${dn.h} · ${dn.g}</small><small>صليت ${done} من 5</small></b><button id="nextd" ${off===0?'disabled':''} aria-label="اليوم اللي بعد">‹</button></div>
 <div class="${K.big?'big':''}">${cards}</div>
 ${(()=>{const t=totalPts(id),L=level(t),wk=weekStats(id,weekStart(today)),bl=balance(id);
-return `<div class="pts"><div><b>${bl}</b><small>نقاطي${spent(id)?' · جمعت '+t+' وصرفت '+spent(id):''}</small></div><div class="lv">${L.name}<br><small>${L.next?'باقي '+(L.next[0]-t)+' لـ'+L.next[1]:'أعلى مستوى!'}</small></div><div class="bar"><i style="width:${L.pct}%"></i></div></div>
+return `<div class="pts anim"><div><b>${bl}</b><small>نقاطي${spent(id)?' · جمعت '+t+' وصرفت '+spent(id):''}</small></div><div class="lv">${L.name}<br><small>${L.next?'باقي '+(L.next[0]-t)+' لـ'+L.next[1]:'أعلى مستوى!'}</small></div><div class="bar"><i style="width:${L.pct}%"></i></div></div>
 <div class="sec">${owner==='parents'?'قيّموا سلوك '+K.n:'سلوكياتي'} ${off===0?'اليوم':off===1?'أمس':dn.w}<span>${bPts(id,day)} نقطة</span></div>
-<div class="beh">${BEH.map(b=>{const on=brec(id,day).includes(b.id);return `<${owner==='parents'?'button':'div'} class="bh ${on?'on':''}" ${owner==='parents'?`data-bh="${b.id}"`:''}><span class="bx">${on?tick:''}</span><span class="nm2">${b.t}</span><span class="pp">+${b.p}</span></${owner==='parents'?'button':'div'}>`}).join('')}</div>
+<div class="beh anim">${BEH.map(b=>{const on=brec(id,day).includes(b.id);return `<${owner==='parents'?'button':'div'} class="bh ${on?'on':''}" ${owner==='parents'?`data-bh="${b.id}"`:''}><span class="bx">${on?tick:''}</span><span class="nm2">${b.t}</span><span class="pp">+${b.p}</span></${owner==='parents'?'button':'div'}>`}).join('')}</div>
 <p class="note" style="margin-top:6px">${owner==='parents'?'اضغطوا على السلوك عشان تعطونه النقاط أو تشيلونها · غيّروا اليوم من الأسهم فوق':'بابا وماما يعطونك نقاط السلوك الطيب كل يوم'}</p>
 <div class="sec">تحديات هالأسبوع<span>هالأسبوع: ${wk.pts+wk.bonus} نقطة</span></div>
-${wk.ch.map(c=>`<div class="ch ${c.won?'won':''}"><span class="ico">${chIcon(c)}</span><span><span class="t">${c.won?'✓ ':''}${c.t}</span><br><span class="d2">${c.d} · ${c.val}/${c.goal}</span></span><span class="rw">+${c.rw}</span><span class="pb"><i style="width:${Math.round(c.val/c.goal*100)}%"></i></span></div>`).join('')}`})()}
+${wk.ch.map(c=>`<div class="ch anim ${c.won?'won':''}"><span class="ico">${chIcon(c)}</span><span><span class="t">${c.won?'✓ ':''}${c.t}</span><br><span class="d2">${c.d} · ${c.val}/${c.goal}</span></span><span class="rw">+${c.rw}</span><span class="pb"><i style="width:${Math.round(c.val/c.goal*100)}%"></i></span></div>`).join('')}`})()}
 <div class="sec">متجر الجوائز<span>رصيدي: ${balance(id)} نقطة</span></div>
 <div class="shop">${REWARDS.map(w=>{const bl=balance(id),pend=reqs(id).some(r=>(r.rw===w.id||r.t===w.t||(w.opts||[]).includes(r.t))&&r.st==='pending'),can=bl>=w.cost;
-return `<div class="rw2"><span class="ico">${giftIcon(w.ic)}</span><span><span class="t">${w.t}</span><br><span class="c">${w.cost} نقطة</span></span>${pend?'<span class="tag pending">بالانتظار</span>':can?`<button class="btn" data-rw="${w.id}">أبيها!</button>`:`<span class="tag rejected">باقي ${w.cost-bl}</span>`}<span class="pb"><i style="width:${Math.min(100,Math.round(Math.max(0,bl)/w.cost*100))}%"></i></span></div>`}).join('')}</div>
+return `<div class="rw2 anim"><span class="ico">${giftIcon(w.ic)}</span><span><span class="t">${w.t}</span><br><span class="c">${w.cost} نقطة</span></span>${pend?'<span class="tag pending">بالانتظار</span>':can?`<button class="btn" data-rw="${w.id}">أبيها!</button>`:`<span class="tag rejected">باقي ${w.cost-bl}</span>`}<span class="pb"><i style="width:${Math.min(100,Math.round(Math.max(0,bl)/w.cost*100))}%"></i></span></div>`}).join('')}</div>
 ${reqs(id).length?`<div class="grid" style="margin-top:10px"><h3 style="font-size:17px">طلباتي</h3>${reqs(id).slice(0,5).map(r=>`<div class="req"><span class="gr">${r.t} · ${r.cost} نقطة</span><span class="tag ${r.st}">${ST_AR[r.st]}</span></div>`).join('')}</div>`:''}
 <details class="rules"><summary>شلون أجمع النقاط؟</summary><ul><li>صلاة في وقتها: ${POINTS.on} نقاط</li><li>الفجر في وقته: ${POINTS.fajrBonus} نقاط زيادة</li><li>صلاة بعد وقتها: ${POINTS.late} نقطة</li><li>يوم كامل (٥ صلوات في وقتها): ${POINTS.fullDay} نقاط زيادة</li><li>السلوك الطيب: نقاط يعطيك إياها بابا وماما كل يوم</li><li>كل تحدي تخلّصه بالأسبوع له جائزته</li></ul></details>
 <p style="text-align:center;margin:14px 0 0"><button class="btn ghost" data-refresh>تحديث النقاط ↻</button></p>
@@ -291,7 +331,7 @@ ${reqs(id).length?`<div class="grid" style="margin-top:10px"><h3 style="font-siz
 function parents(){const now=Date.now(),today=prayerDay(now);document.documentElement.style.setProperty('--k','#1d2433');
 const days=[...Array(7)].map((_,i)=>shift(today,-i));
 return `<div class="top"><h1>متابعة الأسبوع</h1><button class="gear" data-gear aria-label="الإعدادات"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button></div>
-<div class="bal">${Object.entries(KIDS).map(([id,K])=>`<div style="background:${K.c}"><span>${K.n}</span><b>${balance(id)}</b><small>نقطة رصيد</small><small>جمع ${totalPts(id)} · صرف ${spent(id)}</small></div>`).join('')}</div>
+<div class="bal anim">${Object.entries(KIDS).map(([id,K])=>`<div style="background:${K.c}"><span>${K.n}</span><b>${balance(id)}</b><small>نقطة رصيد</small><small>جمع ${totalPts(id)} · صرف ${spent(id)}</small></div>`).join('')}</div>
 ${(()=>{const pend=reqs().filter(r=>r.st==='pending'),old=reqs().filter(r=>r.st!=='pending').slice(0,6);
 return `<div class="grid"><h3>طلبات الجوائز<span>${pend.length?pend.length+' تنتظر ردكم':'ما في طلبات جديدة'}</span></h3>
 ${pend.map(r=>`<div class="req"><span class="gr"><b style="color:${KIDS[r.kid].c}">${KIDS[r.kid].n}</b> تبي ${r.t} · ${r.cost} نقطة</span><button class="btn ok" data-ap="${r.id}">موافق</button><button class="btn no" data-rj="${r.id}">رفض</button></div>`).join('')}
@@ -299,7 +339,7 @@ ${old.map(r=>`<div class="req"><span class="gr">${KIDS[r.kid].n} · ${r.t} · ${
 <p style="margin:8px 0 0;font-size:13px;color:var(--soft)">الرفض يرجّع النقاط للرصيد.</p></div>`})()}
 <div class="legend"><span><i class="d on"></i>في وقتها</span><span><i class="d late"></i>بعد وقتها</span><span><i class="d"></i>ما انحطت</span></div>
 ${Object.entries(KIDS).map(([id,K])=>{const ws=weekStars(id,today),pct=Math.round(ws.on/35*100);
-return `<div class="grid"><h3><a href="#${id}" style="color:${K.c};font-size:22px;font-weight:800">${K.n} ‹</a><span class="kpts">${totalPts(id)} نقطة · ${level(totalPts(id)).name}</span></h3>
+return `<div class="grid anim"><h3><a href="#${id}" style="color:${K.c};font-size:22px;font-weight:800">${K.n} ‹</a><span class="kpts">${totalPts(id)} نقطة · ${level(totalPts(id)).name}</span></h3>
 <a href="#${id}" class="btn" style="display:inline-flex;align-items:center;margin:4px 0 8px;text-decoration:none">قيّم سلوك اليوم (${brec(id,today).length}/${BEH.length}) ‹</a>
 <p style="margin:0 0 6px;font-size:13px;color:var(--soft)">آخر ٧ أيام: ${ws.on} من 35 في وقتها (${pct}%) · تحديات هالأسبوع: ${weekStats(id,weekStart(today)).ch.filter(c=>c.won).map(c=>c.t).join('، ')||'لسا'}</p><table><thead><tr><th></th>${PR.map(p=>`<th>${p.n}</th>`).join('')}</tr></thead><tbody>
 ${days.map((d,i)=>{const r=rec(id,d);return `<tr><td>${i===0?'اليوم':i===1?'أمس':dayName(d).w}</td>${PR.map(p=>`<td><i class="d ${r[p.k]||''}" title="${r[p.k]==='on'?'في وقتها':r[p.k]==='late'?'بعد وقتها':'—'}"></i></td>`).join('')}</tr>`}).join('')}
@@ -307,7 +347,7 @@ ${days.map((d,i)=>{const r=rec(id,d);return `<tr><td>${i===0?'اليوم':i===1?
 <p style="text-align:center;margin:14px 0 0"><button class="btn ghost" data-refresh>تحديث ↻</button></p>
 <p class="note">اضغط على اسم أي واحد تفتح صفحته وتقدر تعدّل عليها · ${online?'متصل — يتحدث كل دقيقة من أجهزة العيال':loadNote||'جاري التحميل…'}</p>`}
 
-function render(){if(sheet.classList.contains('open'))return;app.innerHTML=view==='home'?home():view==='parents'?parents():kidView(view)}
+function render(){if(sheet.classList.contains('open'))return;app.innerHTML=view==='home'?home():view==='parents'?parents():kidView(view);afterRender()}
 
 /* ---------- marking ---------- */
 let pending=null;
@@ -335,7 +375,7 @@ const pin=padBuf,cb=padCb;padBusy(true);
 call({action:'auth',pin}).then(j=>{try{localStorage.setItem('salah-tok',j.tok)}catch(e){}closeSheet();cb()}).catch(e=>{padBuf='';drawPad(true,e.message==='locked'?'محاولات كثيرة — جرّب بعد ربع ساعة':e.message==='pin'?'الرقم غلط':'لازم إنترنت عشان نتأكد من الرقم')})}
 let padBusyFlag=false;function padBusy(b){padBusyFlag=b;const d=sheetIn.querySelector('.pad');if(d)d.style.opacity=b?'.4':'';const p=sheetIn.querySelector('p');if(p&&b)p.textContent='جاري التحقق…'}
 function toastLock(pk,s){const b=app.querySelector(`[data-p="${pk}"] .st`);if(b){b.textContent='باقي '+dur(s-Date.now());setTimeout(render,1800)}}
-function burst(){const b=document.getElementById('burst');b.innerHTML=[...Array(14)].map((_,i)=>{const a=i/14*Math.PI*2,r=120+Math.random()*80;return `<i style="left:50%;top:55%;--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px">${star()}</i>`}).join('');setTimeout(()=>b.innerHTML='',1100)}
+function burst(kind){if(window.salah3d&&window.salah3d.burst(lastTap[0],lastTap[1],kind))return;const b=document.getElementById('burst');b.innerHTML=[...Array(14)].map((_,i)=>{const a=i/14*Math.PI*2,r=120+Math.random()*80;return `<i style="left:50%;top:55%;--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px">${star()}</i>`}).join('');setTimeout(()=>b.innerHTML='',1100)}
 app.addEventListener('click',e=>{const ow=e.target.closest('[data-own]');if(ow){const id=ow.dataset.own;openPad(id==='parents'?'جهاز الوالدين':'جهاز '+KIDS[id].n,()=>{setOwner(id);location.hash='';route()});return}
 if(e.target.closest('[data-gear]')){openPad('تغيير صاحب الجهاز',()=>{setOwner(null);location.hash='';route()});return}
 const rf=e.target.closest('[data-refresh]');if(rf){rf.textContent='جاري التحديث…';sync();return}
@@ -343,10 +383,10 @@ const bh=e.target.closest('[data-bh]');if(bh&&owner==='parents'&&KIDS[view]){bto
 const rb=e.target.closest('[data-rw]');if(rb){askReward(rb.dataset.rw);return}
 const ap=e.target.closest('[data-ap],[data-rj]');if(ap&&owner==='parents'){const r=R[ap.dataset.ap||ap.dataset.rj];if(r)rsave({...r,st:ap.dataset.ap?'approved':'rejected'});return}
 const b=e.target.closest('[data-p]');if(b){openSheet(b.dataset.p);return}
-if(e.target.closest('#prev')&&off<6){off++;render()}if(e.target.closest('#nextd')&&off>0){off--;render()}});
+if(e.target.closest('#prev')&&off<6){off++;enterAnim();render()}if(e.target.closest('#nextd')&&off>0){off--;enterAnim();render()}});
 sheet.addEventListener('click',e=>{if(e.target===sheet){closeSheet();render();return}const kb=e.target.closest('[data-k]');if(kb&&padCb){padKey(kb.dataset.k);return}const rc=e.target.closest('[data-rc]');if(rc&&rwAsk){const w=rwAsk;closeSheet();const ch=rc.dataset.rc;if(ch==='yes'||ch[0]==='o'){const t=ch[0]==='o'?w.opts[+ch.slice(1)]:w.t;rsave({id:view+'-'+Date.now().toString(36),kid:view,rw:w.id,t,cost:w.cost,st:'pending',at:nowStr()});burst()}render();return}const o=e.target.closest('[data-v]');if(!o||!pending)return;
 const v=o.dataset.v,{day,pk}=pending;closeSheet();
-if(v!=='x'){const cur={...rec(view,day),kid:view,day};if(v)cur[pk]=v;else delete cur[pk];save(view,day,cur);if(v==='on')burst();setTimeout(()=>checkWins(view),900)}
+if(v!=='x'){const cur={...rec(view,day),kid:view,day};if(v)cur[pk]=v;else delete cur[pk];justMarked=v?pk:null;setTimeout(()=>{justMarked=null},900);save(view,day,cur);if(v==='on'){burst();chime('on')}else if(v==='late'){chime('late');burst('small')}setTimeout(()=>checkWins(view),900)}
 render()});
 addEventListener('hashchange',route);
 setInterval(()=>{if(!sheet.classList.contains('open'))render()},30000);
@@ -354,6 +394,69 @@ route();
 sync();setInterval(sync,60000);
 {let tk='';try{tk=localStorage.getItem('salah-tok')||''}catch(e){}if(owner==='parents'&&!tk)setTimeout(()=>{if(!padCb)openPad('أكّد الرقم السري',()=>sync())},800)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+}
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<script type="module">
+/* 3D layer: floating gold stars, crescents and gems + 3D celebration bursts. Pure decoration — no data. */
+import * as THREE from 'three';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cv=document.getElementById('bg3d');
+let renderer=null;
+try{renderer=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true,powerPreference:'low-power'})}catch(e){}
+if(renderer&&!reduce){
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.setClearColor(0x000000,0);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(45,1,.1,100);cam.position.set(0,0,14);
+scene.add(new THREE.HemisphereLight(0xfff3d6,0x6d7fd9,1.6));
+const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(4,6,8);scene.add(sun);
+/* shapes */
+const starShape=(R=.55,r=.24)=>{const sh=new THREE.Shape();for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5,rr=i%2?r:R;const x=Math.cos(a)*rr,y=Math.sin(a)*rr;i?sh.lineTo(x,y):sh.moveTo(x,y)}sh.closePath();return sh};
+const ex={depth:.18,bevelEnabled:true,bevelThickness:.08,bevelSize:.06,bevelSegments:3,curveSegments:6};
+const starGeo=new THREE.ExtrudeGeometry(starShape(),ex);starGeo.center();
+const moon=new THREE.Shape();moon.absarc(0,0,.6,0,Math.PI*2,false);const hole=new THREE.Path();hole.absarc(.26,.12,.5,0,Math.PI*2,true);moon.holes.push(hole);
+const moonGeo=new THREE.ExtrudeGeometry(moon,{...ex,curveSegments:24});moonGeo.center();
+const gemGeo=new THREE.OctahedronGeometry(.42,0);
+const lanternGeo=(()=>{const pts=[[0,-.6],[.32,-.5],[.42,-.1],[.38,.3],[.2,.52],[.06,.62],[0,.66]].map(([x,y])=>new THREE.Vector2(x,y));return new THREE.LatheGeometry(pts,8)})();
+const gold=new THREE.MeshStandardMaterial({color:0xffc83d,metalness:.55,roughness:.28,emissive:0x6b4300,emissiveIntensity:.35});
+const pearl=new THREE.MeshStandardMaterial({color:0xffe27a,metalness:.35,roughness:.3,emissive:0x7a5a00,emissiveIntensity:.35});
+const gemMat=new THREE.MeshStandardMaterial({color:0x0f8b8d,metalness:.15,roughness:.15,flatShading:true,emissive:0x0f8b8d,emissiveIntensity:.18});
+const lanternMat=new THREE.MeshStandardMaterial({color:0xff8fab,metalness:.3,roughness:.35,flatShading:true,emissive:0xff5c7a,emissiveIntensity:.25});
+const floaters=[];
+const kinds=[[starGeo,gold],[moonGeo,pearl],[gemGeo,gemMat],[starGeo,gold],[lanternGeo,lanternMat],[gemGeo,gemMat]];
+let W=1,H=1,halfW=5,halfH=8;
+function place(m,first){const side=Math.random()<.5?-1:1;m.position.set(side*(halfW*.55+Math.random()*halfW*.5),first?(Math.random()*2-1)*halfH:-halfH-1.5,-Math.random()*5)}
+for(let i=0;i<14;i++){const [g,mt]=kinds[i%kinds.length];const m=new THREE.Mesh(g,mt);const s=.42+Math.random()*.38;m.scale.setScalar(s);
+m.userData={vy:.25+Math.random()*.35,rx:(Math.random()-.5)*.8,ry:.4+Math.random()*.8,ph:Math.random()*6.28};m.rotation.set(Math.random()*3,Math.random()*3,0);scene.add(m);floaters.push(m)}
+function resize(){W=innerWidth;H=innerHeight;renderer.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();halfH=Math.tan(THREE.MathUtils.degToRad(cam.fov/2))*cam.position.z;halfW=halfH*cam.aspect;floaters.forEach(m=>place(m,true))}
+resize();addEventListener('resize',resize);
+/* parallax */
+let px=0,py=0,tx=0,ty=0;addEventListener('pointermove',e=>{tx=(e.clientX/W-.5)*.8;ty=(e.clientY/H-.5)*.6},{passive:true});
+addEventListener('deviceorientation',e=>{if(e.gamma!=null){tx=THREE.MathUtils.clamp(e.gamma/45,-1,1)*.6;ty=THREE.MathUtils.clamp((e.beta-45)/45,-1,1)*.4}},{passive:true});
+/* bursts */
+const confGeo=new THREE.BoxGeometry(.16,.28,.03);const smallStar=starGeo;
+const confMats=[0xff5c7a,0x2f6fdb,0x1f9d55,0xffc83d,0x0f8b8d,0xe48a17,0xb06cff].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.4,metalness:.1,side:THREE.DoubleSide,emissive:c,emissiveIntensity:.25}));
+const parts=[];
+function toWorld(x,y){const v=new THREE.Vector3(x/W*2-1,-(y/H)*2+1,.5).unproject(cam);const d=v.sub(cam.position).normalize();return cam.position.clone().add(d.multiplyScalar(-cam.position.z/d.z))}
+function burst(x,y,kind){const n=kind==='big'?60:kind==='small'?14:34;const o=toWorld(x,y);
+for(let i=0;i<n;i++){const isStar=i%3===0;const m=new THREE.Mesh(isStar?smallStar:confGeo,isStar?gold:confMats[i%confMats.length]);m.position.copy(o);m.position.z+=1;const sc=isStar?.35+Math.random()*.25:.8+Math.random()*.5;m.scale.setScalar(sc);
+const a=Math.random()*Math.PI*2,sp=(kind==='big'?7:5)*(.5+Math.random()*.7);m.userData={v:new THREE.Vector3(Math.cos(a)*sp*.7,Math.abs(Math.sin(a))*sp+2.5,(Math.random()-.5)*3),w:new THREE.Vector3(Math.random()*8,Math.random()*8,Math.random()*8),life:0,max:1.6+Math.random()*.8,s:sc};scene.add(m);parts.push(m)}
+return true}
+/* theme */
+const tint=new THREE.Color();function setColor(c){try{tint.set(c||'#0f8b8d');gemMat.color.copy(tint);gemMat.emissive.copy(tint)}catch(e){}}
+window.salah3d={burst,setColor};
+/* loop */
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
+px+=(tx-px)*.05;py+=(ty-py)*.05;cam.position.x=px;cam.position.y=-py;cam.lookAt(0,0,0);
+for(const m of floaters){const u=m.userData;m.position.y+=u.vy*dt;m.position.x+=Math.sin(t*.6+u.ph)*.004;m.rotation.y+=u.ry*dt;m.rotation.x+=u.rx*dt;if(m.position.y>halfH+1.5)place(m,false)}
+for(let i=parts.length-1;i>=0;i--){const m=parts[i],u=m.userData;u.life+=dt;u.v.y-=9*dt;m.position.addScaledVector(u.v,dt);m.rotation.x+=u.w.x*dt;m.rotation.y+=u.w.y*dt;m.rotation.z+=u.w.z*dt;const k=u.life/u.max;m.scale.setScalar(u.s*(k>.7?Math.max(0,1-(k-.7)/.3):1));if(u.life>=u.max){scene.remove(m);parts.splice(i,1)}}
+renderer.render(scene,cam)}
+renderer.setAnimationLoop(frame);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)renderer.setAnimationLoop(null);else{last=performance.now();renderer.setAnimationLoop(frame)}});
+setColor(getComputedStyle(document.documentElement).getPropertyValue('--k').trim());
 }
 </script>
 </body>
