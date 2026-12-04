@@ -250,7 +250,7 @@ function btoggle(kid,day,id){const cur=brec(kid,day),b=cur.includes(id)?cur.filt
 const AWARDS=[
  {id:'adventurers-1st',kid:'hamad',pts:100,title:'مبروك المركز الأول يا بطل في نادي المغامرون',sub:'',audio:'award-hamad'},
  {id:'quran-contest',kid:'mona',pts:100,title:'عفية على منى شيخة القرآن',sub:'أنا وايد فخور إنك شاركتي في مسابقة الكويت الكبرى للقرآن الكريم',audio:'award-mona'},
- {id:'reem-1st',kid:'reem',pts:100,title:'مبروك يا ريم المركز الأول',sub:'',audio:'award-reem'}];
+ {id:'reem-quran-1st',kid:'reem',pts:100,title:'مبرووك يا ريم الحلوة المركز الأول في القرآن',sub:'وإن شاء الله تصيرين حافظة للقرآن كاااامل 🌟',audio:'award-reem'}];
 const awardPts=kid=>AWARDS.filter(a=>a.kid===kid).reduce((x,a)=>x+a.pts,0);
 // متجر الجوائز — أضف جوائز جديدة هنا
 const REWARDS=[{id:'snack',t:'بطاط شيبس أو كاكاو',opts:['بطاط شيبس','كاكاو'],cost:100,ic:'#e48a17'},{id:'icecream',t:'طلعة آيس كريم',cost:300,ic:'#ff8fab'},{id:'dinner',t:'عشاء من المطعم',cost:500,ic:'#1f9d55'},{id:'toy',t:'لعبة',cost:1000,ic:'#2f6fdb'}];
