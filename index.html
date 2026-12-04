@@ -268,12 +268,12 @@ function checkWins(kid){if(!kid||!KIDS[kid]||owner!==kid)return;const ws=weekSta
 for(const c of w.ch){const k=kid+'_'+ws+'_'+c.id;if(c.won&&!seen[k]){seen[k]=1;try{localStorage.setItem('salah-won',JSON.stringify(seen))}catch(e){}showWin(c);return}}}
 function showWin(c){document.getElementById('winBox').innerHTML=`<div style="width:70px;height:70px;margin:0 auto">${star()}</div><h2>مبروك! خلّصت تحدي «${c.t}»</h2><b>+${c.rw}</b><p>نقطة زيادة لك هالأسبوع</p><button data-close>يا سلام!</button>`;document.getElementById('win').classList.add('open');lastTap=[innerWidth/2,innerHeight/2];burst('big');chime('win');setTimeout(()=>burst('big'),600)}
 let awSeen={};try{awSeen=JSON.parse(localStorage.getItem('salah-aw')||'{}')}catch(e){}
-let awCur=null,awTimer=0,awAudio=null;
+let awCur=null,awTimer=0,awAudio=null,awPreview=false;
 function checkAwards(){if(!KIDS[view]||owner!==view||awCur||sheet.classList.contains('open'))return;const a=AWARDS.find(x=>x.kid===view&&!awSeen[x.id]);if(a)showAward(a)}
-function showAward(a){awCur=a;awAudio=null;if(API)call({action:'audio',name:a.audio}).then(j=>{if(awCur===a&&j.b64)awAudio=new Audio('data:audio/mpeg;base64,'+j.b64)}).catch(()=>{});const K=KIDS[a.kid],bal=balance(a.kid);
-document.getElementById('awBox').innerHTML=`<span class="tag2">إنجاز جديد 🏆</span><h2>${a.title}</h2>${a.sub?`<p>${a.sub}</p>`:''}<div class="plus">+${a.pts}</div><div class="cnt">رصيدك: <b id="awCnt">${bal-a.pts}</b> نقطة</div><button data-awgo>استلم جائزتك 🎁</button>`;
+function showAward(a,prev){awPreview=!!prev;awCur=a;if(prev)document.documentElement.style.setProperty('--k',KIDS[a.kid].c);awAudio=null;if(API)call({action:'audio',name:a.audio}).then(j=>{if(awCur===a&&j.b64)awAudio=new Audio('data:audio/mpeg;base64,'+j.b64)}).catch(()=>{});const K=KIDS[a.kid],bal=balance(a.kid);
+document.getElementById('awBox').innerHTML=`${prev?'<span class="tag2" style="background:#d4f2df;color:#13703a">تجربة — ما تأثر على العيال</span><br>':''}<span class="tag2">إنجاز جديد 🏆</span><h2>${a.title}</h2>${a.sub?`<p>${a.sub}</p>`:''}<div class="plus">+${a.pts}</div><div class="cnt">رصيدك: <b id="awCnt">${bal-a.pts}</b> نقطة</div><button data-awgo>استلم جائزتك 🎁</button>`;
 document.getElementById('aw').classList.add('open');document.body.classList.add('awOn');try{window.salah3d&&window.salah3d.trophy(true)}catch(e){}}
-function awardGo(){const a=awCur;if(!a)return;awSeen[a.id]=1;try{localStorage.setItem('salah-aw',JSON.stringify(awSeen))}catch(e){}
+function awardGo(){const a=awCur;if(!a)return;if(!awPreview){awSeen[a.id]=1;try{localStorage.setItem('salah-aw',JSON.stringify(awSeen))}catch(e){}}
 try{if(awAudio){awAudio.currentTime=0;awAudio.play().catch(()=>{})}}catch(e){}
 chime('win');const el=document.getElementById('awCnt'),bal=balance(a.kid),from=bal-a.pts,st=performance.now();
 const step=n=>{const k=Math.min(1,(n-st)/1800);if(el)el.textContent=Math.round(from+(bal-from)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step);
@@ -363,6 +363,7 @@ ${reqs(id).length?`<div class="grid" style="margin-top:10px"><h3 style="font-siz
 function parents(){const now=Date.now(),today=prayerDay(now);document.documentElement.style.setProperty('--k','#1d2433');
 const days=[...Array(7)].map((_,i)=>shift(today,-i));
 return `<div class="top"><h1>متابعة الأسبوع</h1><button class="gear" data-gear aria-label="الإعدادات"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button></div>
+${AWARDS.length?`<div class="grid anim"><h3>الإنجازات الخاصة<span>اضغط عشان تشوف اللي يطلع لهم</span></h3>${AWARDS.map(a=>`<div class="req"><span class="gr"><b style="color:${KIDS[a.kid].c}">${KIDS[a.kid].n}</b> · ${a.title} · +${a.pts}</span><button class="btn" data-awprev="${a.id}">جرّب الاحتفال</button></div>`).join('')}</div>`:''}
 <div class="bal anim">${Object.entries(KIDS).map(([id,K])=>`<div style="background:${K.c}"><span>${K.n}</span><b>${balance(id)}</b><small>نقطة رصيد</small><small>جمع ${totalPts(id)} · صرف ${spent(id)}</small></div>`).join('')}</div>
 ${(()=>{const pend=reqs().filter(r=>r.st==='pending'),old=reqs().filter(r=>r.st!=='pending').slice(0,6);
 return `<div class="grid"><h3>طلبات الجوائز<span>${pend.length?pend.length+' تنتظر ردكم':'ما في طلبات جديدة'}</span></h3>
@@ -410,6 +411,7 @@ function toastLock(pk,s){const b=app.querySelector(`[data-p="${pk}"] .st`);if(b)
 function burst(kind){if(window.salah3d&&window.salah3d.burst(lastTap[0],lastTap[1],kind))return;const b=document.getElementById('burst');b.innerHTML=[...Array(14)].map((_,i)=>{const a=i/14*Math.PI*2,r=120+Math.random()*80;return `<i style="left:50%;top:55%;--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px">${star()}</i>`}).join('');setTimeout(()=>b.innerHTML='',1100)}
 app.addEventListener('click',e=>{const ow=e.target.closest('[data-own]');if(ow){const id=ow.dataset.own;openPad(id==='parents'?'جهاز الوالدين':'جهاز '+KIDS[id].n,()=>{setOwner(id);location.hash='';route()});return}
 if(e.target.closest('[data-gear]')){openPad('تغيير صاحب الجهاز',()=>{setOwner(null);location.hash='';route()});return}
+const ap2=e.target.closest('[data-awprev]');if(ap2){const a=AWARDS.find(x=>x.id===ap2.dataset.awprev);if(a)showAward(a,true);return}
 const rf=e.target.closest('[data-refresh]');if(rf){rf.textContent='جاري التحديث…';sync();return}
 const bh=e.target.closest('[data-bh]');if(bh&&owner==='parents'&&KIDS[view]){btoggle(view,shift(prayerDay(Date.now()),-off),bh.dataset.bh);return}
 const rb=e.target.closest('[data-rw]');if(rb){askReward(rb.dataset.rw);return}
