@@ -118,6 +118,17 @@ button.kid{width:100%;text-align:start}
 .burst{position:fixed;pointer-events:none;inset:0;z-index:9}
 .burst i{position:absolute;width:26px;height:26px;animation:fly 1s ease-out forwards}
 @keyframes fly{from{transform:translate(0,0) scale(.4);opacity:1}to{transform:translate(var(--x),var(--y)) scale(1.2) rotate(200deg);opacity:0}}
+.aw{position:fixed;inset:0;z-index:8;display:none;flex-direction:column;justify-content:flex-end;align-items:center;background:radial-gradient(80% 60% at 50% 25%,rgb(40 20 80 / .55),rgb(5 8 25 / .88));padding:20px 16px 28px}
+.aw.open{display:flex}
+body.awOn #bg3d{z-index:9}
+.aw .box{position:relative;z-index:10;background:var(--card);border-radius:30px;padding:22px 18px 20px;text-align:center;max-width:420px;width:100%;box-shadow:0 20px 60px -10px #000a;animation:winpop .6s cubic-bezier(.3,1.7,.5,1)}
+.aw .tag2{display:inline-block;background:#ffc83d;color:#5a3b00;font-weight:800;border-radius:999px;padding:3px 14px;font-size:14px;margin-bottom:8px}
+.aw h2{margin:0 0 6px;font-size:clamp(24px,7vw,32px);line-height:1.2;color:var(--k)}
+.aw p{margin:0 0 12px;color:var(--soft);font-size:17px;line-height:1.5}
+.aw .plus{font-size:54px;font-weight:800;color:#e48a17;line-height:1;margin:6px 0}
+.aw .cnt{font-size:16px;color:var(--soft);margin-bottom:14px}.aw .cnt b{font-size:30px;color:var(--ink)}
+.aw button{background:var(--k);color:#fff;border-radius:20px;padding:14px 30px;font-size:21px;font-weight:800;min-height:56px;animation:glowb 1.6s ease-in-out infinite}
+@keyframes glowb{50%{transform:scale(1.06);box-shadow:0 0 0 8px color-mix(in srgb,var(--k) 25%,transparent)}}
 /* ---- 3D + motion layer ---- */
 #bg3d{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
 body{background:radial-gradient(120% 70% at 85% -10%,color-mix(in srgb,var(--k) 28%,var(--bg)) 0%,var(--bg) 55%) fixed,var(--bg)}
@@ -157,6 +168,7 @@ body{background:radial-gradient(120% 70% at 85% -10%,color-mix(in srgb,var(--k) 
 <div class="wrap" id="app"></div>
 <div class="sheet" id="sheet"><div class="in" id="sheetIn"></div></div>
 <div class="burst" id="burst"></div>
+<div class="aw" id="aw"><div class="box" id="awBox"></div></div>
 <div class="win" id="win"><div class="box" id="winBox"></div></div>
 <script>
 {
@@ -212,7 +224,7 @@ const weekStart=key=>shift(key,-dow(key)); // الأسبوع يبدأ الأحد
 function dayPts(r){let s=0,n=0;for(const p of PR){const v=r[p.k];if(v==='on'){s+=POINTS.on+(p.k==='fajr'?POINTS.fajrBonus:0);n++}else if(v==='late')s+=POINTS.late}return s+(n===5?POINTS.fullDay:0)}
 function weekStats(kid,ws){const w={on:0,fajr:0,full:0,prayed:0,pts:0,beh:0,sleep:0,both:0};for(let i=0;i<7;i++){const dd=shift(ws,i),r=rec(kid,dd),bb=brec(kid,dd);w.beh+=bb.length;if(bb.includes('sleep'))w.sleep++;w.pts+=bPts(kid,dd);let n=0;for(const p of PR){if(r[p.k])w.prayed++;if(r[p.k]==='on'){w.on++;n++;if(p.k==='fajr')w.fajr++}}if(n===5)w.full++;if(n>0&&bb.length)w.both++;w.pts+=dayPts(r)}
 w.ch=CH.map(c=>({...c,val:Math.min(c.goal,c.v(w)),won:c.v(w)>=c.goal}));w.bonus=w.ch.filter(c=>c.won).reduce((a,c)=>a+c.rw,0);return w}
-function totalPts(kid){const weeks=new Set();for(const id in data){const r=data[id];if(r&&r.kid===kid&&r.day)weeks.add(weekStart(r.day))}for(const id in B){const r=B[id];if(r&&r.kid===kid&&r.day)weeks.add(weekStart(r.day))}let t=0;for(const ws of weeks){const w=weekStats(kid,ws);t+=w.pts+w.bonus}return t}
+function totalPts(kid){const weeks=new Set();for(const id in data){const r=data[id];if(r&&r.kid===kid&&r.day)weeks.add(weekStart(r.day))}for(const id in B){const r=B[id];if(r&&r.kid===kid&&r.day)weeks.add(weekStart(r.day))}let t=awardPts(kid);for(const ws of weeks){const w=weekStats(kid,ws);t+=w.pts+w.bonus}return t}
 function level(t){let i=0;while(i+1<LEVELS.length&&t>=LEVELS[i+1][0])i++;const nx=LEVELS[i+1];return{name:LEVELS[i][1],next:nx,pct:nx?Math.round((t-LEVELS[i][0])/(nx[0]-LEVELS[i][0])*100):100}}
 const chIcon=c=>c.id==='fajr'?icon('fajr').replace('class="ic"','width="44" height="44"'):`<span style="width:30px;height:30px">${star(c.ic)}</span>`;
 // السلوكيات الطيبة — أضف أو عدّل من هنا (النقاط لكل يوم)
@@ -234,6 +246,12 @@ const blocal=()=>{try{localStorage.setItem('salah-b',JSON.stringify(B));localSto
 const brec=(kid,day)=>(B[kid+'_'+day]||{}).b||[];
 const bPts=(kid,day)=>brec(kid,day).reduce((a,id)=>a+((BEH.find(x=>x.id===id)||{}).p||0),0);
 function btoggle(kid,day,id){const cur=brec(kid,day),b=cur.includes(id)?cur.filter(x=>x!==id):[...cur,id];const r={kid,day,b,names:b.map(i=>(BEH.find(x=>x.id===i)||{}).t||i),pts:0};B[kid+'_'+day]=r;r.pts=bPts(kid,day);bq[kid+'_'+day]=r;blocal();render();flush()}
+// إنجازات خاصة من بابا وماما — كل إنجاز يضيف نقاطه للرصيد ويطلع احتفال مرة وحدة
+const AWARDS=[
+ {id:'adventurers-1st',kid:'hamad',pts:100,title:'مبروك المركز الأول يا بطل في نادي المغامرون',sub:'',audio:'award-hamad'},
+ {id:'quran-contest',kid:'mona',pts:100,title:'عفية على منى شيخة القرآن',sub:'أنا وايد فخور إنك شاركتي في مسابقة الكويت الكبرى للقرآن الكريم',audio:'award-mona'},
+ {id:'reem-1st',kid:'reem',pts:100,title:'مبروك يا ريم المركز الأول',sub:'',audio:'award-reem'}];
+const awardPts=kid=>AWARDS.filter(a=>a.kid===kid).reduce((x,a)=>x+a.pts,0);
 // متجر الجوائز — أضف جوائز جديدة هنا
 const REWARDS=[{id:'snack',t:'بطاط شيبس أو كاكاو',opts:['بطاط شيبس','كاكاو'],cost:100,ic:'#e48a17'},{id:'icecream',t:'طلعة آيس كريم',cost:300,ic:'#ff8fab'},{id:'dinner',t:'عشاء من المطعم',cost:500,ic:'#1f9d55'},{id:'toy',t:'لعبة',cost:1000,ic:'#2f6fdb'}];
 let R={},rq={};try{R=JSON.parse(localStorage.getItem('salah-r')||'{}');rq=JSON.parse(localStorage.getItem('salah-rq')||'{}')}catch(e){}
@@ -249,6 +267,20 @@ let seen={};try{seen=JSON.parse(localStorage.getItem('salah-won')||'{}')}catch(e
 function checkWins(kid){if(!kid||!KIDS[kid]||owner!==kid)return;const ws=weekStart(prayerDay(Date.now())),w=weekStats(kid,ws);
 for(const c of w.ch){const k=kid+'_'+ws+'_'+c.id;if(c.won&&!seen[k]){seen[k]=1;try{localStorage.setItem('salah-won',JSON.stringify(seen))}catch(e){}showWin(c);return}}}
 function showWin(c){document.getElementById('winBox').innerHTML=`<div style="width:70px;height:70px;margin:0 auto">${star()}</div><h2>مبروك! خلّصت تحدي «${c.t}»</h2><b>+${c.rw}</b><p>نقطة زيادة لك هالأسبوع</p><button data-close>يا سلام!</button>`;document.getElementById('win').classList.add('open');lastTap=[innerWidth/2,innerHeight/2];burst('big');chime('win');setTimeout(()=>burst('big'),600)}
+let awSeen={};try{awSeen=JSON.parse(localStorage.getItem('salah-aw')||'{}')}catch(e){}
+let awCur=null,awTimer=0,awAudio=null;
+function checkAwards(){if(!KIDS[view]||owner!==view||awCur||sheet.classList.contains('open'))return;const a=AWARDS.find(x=>x.kid===view&&!awSeen[x.id]);if(a)showAward(a)}
+function showAward(a){awCur=a;awAudio=null;if(API)call({action:'audio',name:a.audio}).then(j=>{if(awCur===a&&j.b64)awAudio=new Audio('data:audio/mpeg;base64,'+j.b64)}).catch(()=>{});const K=KIDS[a.kid],bal=balance(a.kid);
+document.getElementById('awBox').innerHTML=`<span class="tag2">إنجاز جديد 🏆</span><h2>${a.title}</h2>${a.sub?`<p>${a.sub}</p>`:''}<div class="plus">+${a.pts}</div><div class="cnt">رصيدك: <b id="awCnt">${bal-a.pts}</b> نقطة</div><button data-awgo>استلم جائزتك 🎁</button>`;
+document.getElementById('aw').classList.add('open');document.body.classList.add('awOn');try{window.salah3d&&window.salah3d.trophy(true)}catch(e){}}
+function awardGo(){const a=awCur;if(!a)return;awSeen[a.id]=1;try{localStorage.setItem('salah-aw',JSON.stringify(awSeen))}catch(e){}
+try{if(awAudio){awAudio.currentTime=0;awAudio.play().catch(()=>{})}}catch(e){}
+chime('win');const el=document.getElementById('awCnt'),bal=balance(a.kid),from=bal-a.pts,st=performance.now();
+const step=n=>{const k=Math.min(1,(n-st)/1800);if(el)el.textContent=Math.round(from+(bal-from)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step);
+let i=0;clearInterval(awTimer);awTimer=setInterval(()=>{lastTap=[innerWidth*(.2+Math.random()*.6),innerHeight*(.15+Math.random()*.3)];burst('big');if(++i>7)clearInterval(awTimer)},380);
+const btn=document.querySelector('[data-awgo]');if(btn){btn.removeAttribute('data-awgo');btn.setAttribute('data-awclose','');btn.textContent='يا سلام! 🎉'}shownPts=from}
+function awardClose(){document.getElementById('aw').classList.remove('open');document.body.classList.remove('awOn');try{window.salah3d&&window.salah3d.trophy(false)}catch(e){}awCur=null;render();setTimeout(checkAwards,600)}
+document.getElementById('aw').addEventListener('click',e=>{if(e.target.closest('[data-awgo]'))awardGo();else if(e.target.closest('[data-awclose]'))awardClose()});
 document.getElementById('win').addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.id==='win')document.getElementById('win').classList.remove('open')});
 
 /* ---------- drawing ---------- */
@@ -281,7 +313,7 @@ function route(){const h=location.hash.slice(1);view=!owner?'home':owner==='pare
 let justMarked=null,lastTap=[innerWidth/2,innerHeight/2],shownPts=null,enterT=0;
 document.addEventListener('pointerdown',e=>{lastTap=[e.clientX,e.clientY]},true);
 function enterAnim(){app.classList.add('enter');clearTimeout(enterT);enterT=setTimeout(()=>app.classList.remove('enter'),1600)}
-function afterRender(){app.querySelectorAll('.anim').forEach((el,i)=>el.style.setProperty('--i',Math.min(i,14)));
+function afterRender(){setTimeout(checkAwards,700);app.querySelectorAll('.anim').forEach((el,i)=>el.style.setProperty('--i',Math.min(i,14)));
 const b=app.querySelector('.pts b');if(b){const t=+b.textContent;if(shownPts!==null&&t!==shownPts&&!isNaN(t)){const from=shownPts,st=performance.now();b.classList.add('bump');const step=n=>{const k=Math.min(1,(n-st)/700);b.textContent=Math.round(from+(t-from)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}shownPts=t}
 try{window.salah3d&&window.salah3d.setColor(getComputedStyle(document.documentElement).getPropertyValue('--k').trim())}catch(e){}}
 let actx=null;function chime(kind){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const notes=kind==='win'?[523,659,784,1047]:kind==='late'?[440,523]:[659,988];notes.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+i*0.09;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.45);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.5)})}catch(e){}try{navigator.vibrate&&navigator.vibrate(kind==='win'?[40,60,40]:25)}catch(e){}}
@@ -347,7 +379,7 @@ ${days.map((d,i)=>{const r=rec(id,d);return `<tr><td>${i===0?'اليوم':i===1?
 <p style="text-align:center;margin:14px 0 0"><button class="btn ghost" data-refresh>تحديث ↻</button></p>
 <p class="note">اضغط على اسم أي واحد تفتح صفحته وتقدر تعدّل عليها · ${online?'متصل — يتحدث كل دقيقة من أجهزة العيال':loadNote||'جاري التحميل…'}</p>`}
 
-function render(){if(sheet.classList.contains('open'))return;app.innerHTML=view==='home'?home():view==='parents'?parents():kidView(view);afterRender()}
+function render(){if(sheet.classList.contains('open')||awCur)return;app.innerHTML=view==='home'?home():view==='parents'?parents():kidView(view);afterRender()}
 
 /* ---------- marking ---------- */
 let pending=null;
@@ -446,13 +478,24 @@ const a=Math.random()*Math.PI*2,sp=(kind==='big'?7:5)*(.5+Math.random()*.7);m.us
 return true}
 /* theme */
 const tint=new THREE.Color();function setColor(c){try{tint.set(c||'#0f8b8d');gemMat.color.copy(tint);gemMat.emissive.copy(tint)}catch(e){}}
-window.salah3d={burst,setColor};
+/* 3D trophy for achievements */
+const trophyG=new THREE.Group();{
+const cup=new THREE.Mesh(new THREE.LatheGeometry([[0,0],[.75,.05],[.9,.5],[.85,1.1],[.55,1.45],[.18,1.6],[.14,1.95],[.5,2.05],[.55,2.2],[0,2.2]].map(([x,y])=>new THREE.Vector2(x,-y+2.2)),40),gold);
+const hl=new THREE.Mesh(new THREE.TorusGeometry(.42,.09,12,32,Math.PI),gold);hl.position.set(-.85,1.6,0);hl.rotation.z=Math.PI/2;
+const hr=hl.clone();hr.position.x=.85;hr.rotation.z=-Math.PI/2;
+const base=new THREE.Mesh(new THREE.CylinderGeometry(.75,.85,.35,32),new THREE.MeshStandardMaterial({color:0x5b3a9e,roughness:.4,metalness:.3}));base.position.y=-.2;
+const top=new THREE.Mesh(starGeo,gold);top.position.y=2.75;top.scale.setScalar(.9);top.userData.spin=1;
+trophyG.add(cup,hl,hr,base,top);trophyG.visible=false;scene.add(trophyG)}
+let trophyOn=false,trophyT=0;
+function trophy(on){trophyOn=on;trophyT=0;trophyG.visible=on;floaters.forEach(m=>m.visible=!on);trophyG.position.set(0,halfH*.42,2);trophyG.scale.setScalar(.001)}
+window.salah3d={burst,setColor,trophy};
 /* loop */
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
 px+=(tx-px)*.05;py+=(ty-py)*.05;cam.position.x=px;cam.position.y=-py;cam.lookAt(0,0,0);
 for(const m of floaters){const u=m.userData;m.position.y+=u.vy*dt;m.position.x+=Math.sin(t*.6+u.ph)*.004;m.rotation.y+=u.ry*dt;m.rotation.x+=u.rx*dt;if(m.position.y>halfH+1.5)place(m,false)}
 for(let i=parts.length-1;i>=0;i--){const m=parts[i],u=m.userData;u.life+=dt;u.v.y-=9*dt;m.position.addScaledVector(u.v,dt);m.rotation.x+=u.w.x*dt;m.rotation.y+=u.w.y*dt;m.rotation.z+=u.w.z*dt;const k=u.life/u.max;m.scale.setScalar(u.s*(k>.7?Math.max(0,1-(k-.7)/.3):1));if(u.life>=u.max){scene.remove(m);parts.splice(i,1)}}
+if(trophyOn){trophyT+=dt;const sc=Math.min(1,trophyT*1.8);const e=1+Math.sin(sc*Math.PI)*.25*(sc<1?1:0);trophyG.scale.setScalar(Math.max(.001,sc*e)*Math.min(1.1,halfW*.42));trophyG.rotation.y+=dt*1.2;trophyG.position.y=halfH*.42+Math.sin(t*2)*.15-1.1}
 renderer.render(scene,cam)}
 renderer.setAnimationLoop(frame);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)renderer.setAnimationLoop(null);else{last=performance.now();renderer.setAnimationLoop(frame)}});
