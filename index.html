@@ -363,7 +363,6 @@ ${reqs(id).length?`<div class="grid" style="margin-top:10px"><h3 style="font-siz
 function parents(){const now=Date.now(),today=prayerDay(now);document.documentElement.style.setProperty('--k','#1d2433');
 const days=[...Array(7)].map((_,i)=>shift(today,-i));
 return `<div class="top"><h1>متابعة الأسبوع</h1><button class="gear" data-gear aria-label="الإعدادات"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button></div>
-${AWARDS.length?`<div class="grid anim"><h3>الإنجازات الخاصة<span>اضغط عشان تشوف اللي يطلع لهم</span></h3>${AWARDS.map(a=>`<div class="req"><span class="gr"><b style="color:${KIDS[a.kid].c}">${KIDS[a.kid].n}</b> · ${a.title} · +${a.pts}</span><button class="btn" data-awprev="${a.id}">جرّب الاحتفال</button></div>`).join('')}</div>`:''}
 <div class="bal anim">${Object.entries(KIDS).map(([id,K])=>`<div style="background:${K.c}"><span>${K.n}</span><b>${balance(id)}</b><small>نقطة رصيد</small><small>جمع ${totalPts(id)} · صرف ${spent(id)}</small></div>`).join('')}</div>
 ${(()=>{const pend=reqs().filter(r=>r.st==='pending'),old=reqs().filter(r=>r.st!=='pending').slice(0,6);
 return `<div class="grid"><h3>طلبات الجوائز<span>${pend.length?pend.length+' تنتظر ردكم':'ما في طلبات جديدة'}</span></h3>
@@ -411,7 +410,6 @@ function toastLock(pk,s){const b=app.querySelector(`[data-p="${pk}"] .st`);if(b)
 function burst(kind){if(window.salah3d&&window.salah3d.burst(lastTap[0],lastTap[1],kind))return;const b=document.getElementById('burst');b.innerHTML=[...Array(14)].map((_,i)=>{const a=i/14*Math.PI*2,r=120+Math.random()*80;return `<i style="left:50%;top:55%;--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px">${star()}</i>`}).join('');setTimeout(()=>b.innerHTML='',1100)}
 app.addEventListener('click',e=>{const ow=e.target.closest('[data-own]');if(ow){const id=ow.dataset.own;openPad(id==='parents'?'جهاز الوالدين':'جهاز '+KIDS[id].n,()=>{setOwner(id);location.hash='';route()});return}
 if(e.target.closest('[data-gear]')){openPad('تغيير صاحب الجهاز',()=>{setOwner(null);location.hash='';route()});return}
-const ap2=e.target.closest('[data-awprev]');if(ap2){const a=AWARDS.find(x=>x.id===ap2.dataset.awprev);if(a)showAward(a,true);return}
 const rf=e.target.closest('[data-refresh]');if(rf){rf.textContent='جاري التحديث…';sync();return}
 const bh=e.target.closest('[data-bh]');if(bh&&owner==='parents'&&KIDS[view]){btoggle(view,shift(prayerDay(Date.now()),-off),bh.dataset.bh);return}
 const rb=e.target.closest('[data-rw]');if(rb){askReward(rb.dataset.rw);return}
