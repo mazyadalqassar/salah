@@ -578,83 +578,25 @@ function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return
 const sim=(a,b)=>{if(!a||!b)return 0;return 1-lev(a,b)/Math.max(a.length,b.length)};
 const okSim=(t,w)=>{const s=sim(t,w),L=Math.max(t.length,w.length);return L<=2?s===1:L<=3?s>=.66:L<=5?s>=.7:s>=.65};
 const OPENERS=new Set(['اعوذ','بالله','من','الشيطان','الرجيم','بسم','الله','الرحمن','الرحيم']);
-/* ---------- التشكيل: مقارنة الحركات ---------- */
-const HV={'َ':'a','ً':'a','ُ':'u','ٌ':'u','ِ':'i','ٍ':'i'};
-function parseH(s){const L=[],V=[];for(const ch of (s||'').normalize('NFC')){if(HV[ch]){if(L.length)V[V.length-1]=HV[ch];continue}
-let c=ch.replace(/[أإآٱ]/,'ا').replace('ى','ي').replace('ة','ه').replace('ؤ','و').replace('ئ','ي');if(/[ء-ي]/.test(c)){L.push(c);V.push('')}}return{L,V}}
-const hasH=s=>/[ً-ِ]/.test(s||'');
-function hConflict(exp,rec,atPause){if(!hasH(rec))return false;const A=parseH(exp),B=parseH(rec),m=A.L.length,n=B.L.length;if(!m||!n)return false;
-const D=[...Array(m+1)].map((_,i)=>[...Array(n+1)].map((_,j)=>i?j?0:i:j));for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)D[i][j]=Math.min(D[i-1][j]+1,D[i][j-1]+1,D[i-1][j-1]+(A.L[i-1]===B.L[j-1]?0:1));
-let i=m,j=n;while(i>0&&j>0){if(A.L[i-1]===B.L[j-1]&&D[i][j]===D[i-1][j-1]){const va=A.V[i-1],vb=B.V[j-1];if(va&&vb&&va!==vb&&!(atPause&&i===m))return true;i--;j--}else if(D[i][j]===D[i-1][j]+1)i--;else if(D[i][j]===D[i][j-1]+1)j--;else{i--;j--}}return false}
-
-/* ---------- محرك التسميع على الجهاز (نموذج ترتيل المفتوح) — الصوت ما يطلع من الجهاز ---------- */
-const ASR_MODEL='aaqibhabib/whisper-base-ar-quran-onnx';
-const LA={w:null,ready:false,loading:false,err:'',pct:0,busy:false,q:[],id:0,files:{}};
-const WORKER_SRC=`import{pipeline,env}from'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2';
-env.allowLocalModels=false;let asr=null,useLang=true;
-self.onmessage=async e=>{const m=e.data;
-if(m.type==='load'){try{asr=await pipeline('automatic-speech-recognition','${ASR_MODEL}',{dtype:'q8',device:'wasm',progress_callback:p=>{if(p.status==='progress_total'||p.status==='progress')self.postMessage({type:'progress',p:{status:p.status,file:p.file,loaded:p.loaded,total:p.total,progress:p.progress}})}});self.postMessage({type:'ready'})}catch(err){self.postMessage({type:'error',msg:String(err&&err.message||err)})}return}
-if(m.type==='asr'){let out;try{out=await asr(m.audio,{max_new_tokens:96})}catch(err){}
-self.postMessage({type:'text',id:m.id,interim:m.interim,text:out&&out.text||''})}};`;
-function laLoad(){if(LA.ready||LA.loading)return;LA.loading=true;LA.err='';
-try{LA.w=new Worker(URL.createObjectURL(new Blob([WORKER_SRC],{type:'text/javascript'})),{type:'module'})}catch(e){LA.loading=false;LA.err='هالجهاز ما يدعم التسميع على الجهاز';rcPaint();return}
-LA.w.onmessage=e=>{const m=e.data;
-if(m.type==='progress'){const p=m.p;let v=null;if(p.status==='progress_total'){v=p.total?p.loaded/p.total*100:p.progress}else if(p.file&&p.total){LA.files[p.file]={l:p.loaded||0,t:p.total};const fs=Object.values(LA.files),T=fs.reduce((a,f)=>a+f.t,0),L=fs.reduce((a,f)=>a+f.l,0);if(T>5e6)v=L/T*100}if(v!=null&&isFinite(v)){const n=Math.min(99,Math.max(LA.pct,Math.round(v)));if(n!==LA.pct){LA.pct=n;rcPaint()}}}
-else if(m.type==='ready'){LA.ready=true;LA.loading=false;LA.pct=100;if(RC&&RC.want&&!RC.done)lListen();else rcPaint()}
-else if(m.type==='error'){LA.loading=false;LA.err='ما قدرنا نحمّل نظام التسميع — تأكد من الإنترنت وجرب مرة ثانية';LA.w.terminate();LA.w=null;rcPaint();rcBar()}
-else if(m.type==='text'){LA.busy=false;laResult(m);laPump();rcPaint()}};
-LA.w.onerror=()=>{LA.loading=false;LA.err='صار خلل في نظام التسميع';rcPaint()};
-LA.w.postMessage({type:'load'})}
-function laPump(){if(LA.busy||!LA.q.length||!LA.ready)return;const j=LA.q.shift();LA.busy=true;setTimeout(()=>rcPaint(),0);LA.w.postMessage({type:'asr',id:j.id,audio:j.audio,interim:j.interim},[j.audio.buffer])}
-function laSend(audio,interim){if(!audio||audio.length<16000*.35)return;if(interim){if(LA.busy||LA.q.length)return}LA.q.push({id:++LA.id,audio,interim});laPump()}
-function laResult(m){if(!RC||RC.done||RC.eng!=='local')return;const raw=(m.text||'').trim();RC.heard=raw||RC.heard;
-const parts=raw.split(/\s+/).filter(x=>AR_N(x));RC.raw=parts;RC.tokens=parts.map(AR_N);
-if(m.interim){if(m.id<RC.lastFinal)return;rcAlign(false)}else{RC.lastFinal=m.id;rcAlign(true)}}
-/* المايكروفون + تقطيع الكلام عند السكتات */
-async function lListen(){if(!RC||RC.done)return;RC.eng='local';RC.want=true;
-if(!LA.ready){laLoad();rcPaint();rcBar();return}
-if(RC.mic)return;let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})}catch(e){qSetMsg('لازم تسمح للموقع يستخدم المايكروفون');RC.want=false;rcBar();return}
-if(!RC||RC.done){stream.getTracks().forEach(t=>t.stop());return}
-const ctx=new (window.AudioContext||window.webkitAudioContext)({sampleRate:16000}),src=ctx.createMediaStreamSource(stream),pr=ctx.createScriptProcessor(4096,1,1),SRt=ctx.sampleRate;
-const st={buf:[],len:0,pre:[],speaking:false,sil:0,floor:.004,lastInt:0};
-const cat=(arr,len)=>{const o=new Float32Array(len);let k=0;for(const a of arr){o.set(a,k);k+=a.length}return o};
-const rs=a=>{if(SRt===16000)return a;const r=SRt/16000,n=Math.floor(a.length/r),o=new Float32Array(n);for(let i=0;i<n;i++)o[i]=a[Math.floor(i*r)];return o};
-const flush=()=>{if(st.len&&(st.loudT||0)>=.45){const a=cat(st.buf,st.len),cut=Math.max(0,a.length-Math.floor(Math.max(0,st.sil-.3)*SRt));laSend(rs(a.subarray(0,cut).slice()),false)}st.buf=[];st.len=0;st.speaking=false;st.sil=0;st.loudT=0};
-pr.onaudioprocess=e=>{if(!RC||!RC.on)return;const d=new Float32Array(e.inputBuffer.getChannelData(0));let s=0;for(let i=0;i<d.length;i++)s+=d[i]*d[i];const rms=Math.sqrt(s/d.length),dt=d.length/SRt;
-const loud=rms>Math.max(.015,st.floor*3.5);if(loud&&st.speaking)st.loudT=(st.loudT||0)+dt;if(!st.speaking)st.floor=st.floor*.95+Math.min(rms,.05)*.05;
-if(loud){if(!st.speaking){st.speaking=true;st.buf=st.pre.slice();st.len=st.buf.reduce((a,x)=>a+x.length,0)}st.sil=0}
-if(st.speaking){st.buf.push(d);st.len+=d.length;if(!loud)st.sil+=dt;const secs=st.len/SRt;
-if(st.sil>.85||secs>10){flush();return}}
-else{st.pre.push(d);if(st.pre.length>3)st.pre.shift()}};
-src.connect(pr);pr.connect(ctx.destination);RC.mic={stream,ctx,pr,flush};RC.on=true;rcPaint();rcBar()}
-function lStop(final){const M=RC&&RC.mic;if(!M)return;try{M.flush()}catch(e){}try{M.pr.disconnect();M.stream.getTracks().forEach(t=>t.stop());M.ctx.close()}catch(e){}RC.mic=null}
-
-function rcStart(){const eng=QOPT.eng==='google'?'google':'local';if(eng==='google'&&!SR){qSetMsg('هالمتصفح ما يدعم تسميع Google');return}
+function rcStart(){const eng='google';if(!SR){qSetMsg('هالمتصفح ما يدعم التسميع — افتح الموقع من Google Chrome');return}
 qStop();const pn=qPage,exp=[];for(const l of QD.p[pn].l)if(Array.isArray(l[0]))for(const w of l)if(w[2]==='w')exp.push({n:AR_N(w[3]),raw:w[3],k:w[1],first:/:1$/.test(w[1])});
 exp.forEach((e,i)=>{e.first=e.first&&(i===0||exp[i-1].k!==e.k)});
 RC={pn,exp,st:Array(exp.length).fill(''),wr:Array(exp.length).fill(0),start:0,base:0,ptr:0,on:false,heard:'',done:false,t0:Date.now(),eng,lastFinal:0};if(pn===502)rcFrom(exp.findIndex(e=>e.k==='46:1'),true);render(true);rcListen()}
 function rcFrom(i,quiet){if(!RC||RC.done||i<0||RC.st.some((v,j)=>v&&v!=='pre')||RC.wr.some(Boolean))return false;RC.st=RC.st.map((v,j)=>j<i?'pre':'');RC.wr=RC.wr.map(()=>0);RC.base=i;RC.start=i;RC.cur=null;RC.tokens=[];try{RC.rec&&RC.rec.abort()}catch(e){}if(!quiet)rcPaint();return true}
-function rcListen(){if(!RC||RC.done)return;if(RC.eng==='local'){lListen();return}const r=new SR();r.lang='ar-SA';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;RC.rec=r;RC.on=true;RC.tokens=[];
+function rcListen(){if(!RC||RC.done)return;const r=new SR();r.lang='ar-SA';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;RC.rec=r;RC.on=true;RC.tokens=[];
 r.onresult=e=>{let all='',fin=true;for(let i=0;i<e.results.length;i++){all+=' '+e.results[i][0].transcript;if(!e.results[i].isFinal)fin=false}RC.heard=all.trim();RC.raw=RC.heard.split(/\s+/).filter(x=>AR_N(x));RC.tokens=RC.raw.map(AR_N);rcAlign(false)};
 r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){RC.on=false;qSetMsg('لازم تسمح للموقع يستخدم المايكروفون (من إعدادات Chrome)')}else if(e.error==='network'){RC.on=false;qSetMsg('التسميع يحتاج إنترنت')}};
 r.onend=()=>{if(!RC||RC.rec!==r)return;rcAlign(true);if(RC.on&&!RC.done)setTimeout(()=>{if(RC&&RC.on&&RC.rec===r)rcListen()},150);else rcBar()};
 try{r.start()}catch(e){}rcBar()}
 function rcAlign(commit){const E=RC.exp,st=RC.st.slice(),wr=RC.wr.slice(),T=RC.tokens||[],R=RC.raw||[];let hErr=false;let p=RC.base,i=0,newErr=false;
-if(RC.eng==='local'&&T.length){const lo=Math.max(RC.start,p-12),hi=Math.min(E.length,p+10);let anc=false;for(const t of T){if(t.length<3&&T.length>1)continue;for(let q=lo;q<hi;q++)if(okSim(t,E[q].n)){anc=true;break}if(anc)break}
-if(!anc&&!OPENERS.has(T[0])){RC.tokens=[];RC.raw=[];RC.noise=(RC.noise||0)+1;rcPaint();return}}// كلام ما له علاقة بمكان القراءة = غالباً ضجة، نتجاهله
 const skipHelp=()=>{while(p<E.length&&st[p]==='help')p++};
 while(i<T.length){skipHelp();if(p>=E.length)break;const t=T[i],w=E[p].n,good=()=>{st[p]=wr[p]?'fix':'ok';p++};
-if(okSim(t,w)){if(t===w&&hConflict(E[p].raw,R[i],i===T.length-1||i===0)){if(i+1>=T.length&&!commit)break;if(!wr[p]){wr[p]=1;newErr=true}hErr=true;i++;continue}good();i++;continue}
+if(okSim(t,w)){good();i++;continue}
 if(i+1<T.length&&okSim(t+T[i+1],w)){good();i+=2;continue}
 if(p+1<E.length&&!wr[p]&&!wr[p+1]&&okSim(t,w+E[p+1].n)){good();good();i++;continue}
 if((E[p].first||p===RC.start)&&OPENERS.has(t)){i++;continue}
 let back=false;for(let k=1;k<=10&&p-k>=RC.start;k++){if(okSim(t,E[p-k].n)){back=true;break}}if(back){i++;continue}// يعيد من أول الآية عشان يصحح
 if(i+1>=T.length&&!commit)break;// آخر كلمة للحين ما تأكدت
-if(RC.eng==='local'){const edge=i===0||i===T.length-1;
-if(edge&&t.length>=2&&(w.startsWith(t)||w.endsWith(t))){i++;continue}// كلمة مقطوعة عند السكتة
-if(edge&&i+1<T.length&&p+1<E.length&&okSim(T[i+1],E[p+1].n)&&sim(t,w)>=.4){good();i++;continue}
-if(w.length<=2&&p+1<E.length&&okSim(t,E[p+1].n)){good();continue}// حرف قصير ما لقطه النظام
-if(i===T.length-1&&sim(t,w)<.34&&T.length>1){i++;continue}}// آخر الكلام غير مفهوم
 if(!wr[p]){wr[p]=1;newErr=true}i++}
 skipHelp();if(hErr||newErr)RC.lastKind=hErr?'h':'w';RC.cur={st,p,wr};if(commit){RC.st=st;RC.wr=wr;RC.base=p;RC.tokens=[]}
 if(newErr){try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}}
@@ -665,17 +607,17 @@ pg.querySelectorAll('.w[data-i]').forEach(el=>{const i=+el.dataset.i,v=st[i];el.
 const last={};RC.exp.forEach((e,i)=>last[e.k]=i);
 pg.querySelectorAll('.w.e').forEach(el=>{const k=el.dataset.k;el.classList.toggle('r-show',last[k]!=null&&!!st[last[k]])});
 const c=x=>st.filter(v=>v===x).length,nErr=wr.filter(Boolean).length,s=document.getElementById('rcStat');if(s)s.innerHTML=`✓ ${c('ok')} &nbsp; <span style="color:#d63b3b">أخطاء ${nErr}</span> &nbsp; <span style="color:#2f6fdb">ساعدني ${c('help')}</span>`;
-const h=document.getElementById('rcHeard');if(h){h.className='note'+(wait?' rcwait':'');h.textContent=RC.eng==='local'&&RC.want&&!LA.ready?(LA.err||'تحميل نظام التسميع… '+LA.pct+'٪ — مرة وحدة بس وبعدها ينحفظ في الجهاز'):wait?(RC.lastKind==='h'?'✗ انتبه للتشكيل هني — صحّح الكلمة وكمّل':'✗ في غلط هني — صحّح الكلمة وكمّل (أو اضغط ساعدني)'):(RC.eng==='local'&&(LA.busy||LA.q.length)?'⏳ أتأكد من قراءتك… ':'')+(RC.heard?'سمعتك تقول: '+RC.heard.split(' ').slice(-8).join(' '):(RC.on?'أسمعك… ابدأ القراءة 🎙️':''))}}
+const h=document.getElementById('rcHeard');if(h){h.className='note'+(wait?' rcwait':'');h.textContent=wait?(RC.lastKind==='h'?'✗ انتبه للتشكيل هني — صحّح الكلمة وكمّل':'✗ في غلط هني — صحّح الكلمة وكمّل (أو اضغط ساعدني)'):(RC.heard?'سمعتك تقول: '+RC.heard.split(' ').slice(-8).join(' '):(RC.on?'أسمعك… ابدأ القراءة 🎙️':''))}}
 function rcHelp(){if(!RC||RC.done)return;const p=RC.cur?RC.cur.p:RC.base;if(p>=RC.exp.length)return;RC.st[p]='help';if(RC.cur)RC.cur.st[p]='help';rcAlign(false)}
-function rcStop(){if(!RC)return;RC.on=false;RC.want=false;lStop();try{RC.rec&&RC.rec.stop()}catch(e){}rcBar()}
+function rcStop(){if(!RC)return;RC.on=false;RC.want=false;try{RC.rec&&RC.rec.stop()}catch(e){}rcBar()}
 function rcExit(){if(RC)rcKill();RC=null;render(true)}
-function rcKill(){RC.on=false;RC.want=false;RC.done=true;try{RC.rec&&RC.rec.abort()}catch(e){}lStop()}
-function rcFinish(){RC.on=false;RC.want=false;try{RC.rec&&RC.rec.abort()}catch(e){}lStop();RC.done=true;const st=RC.st,c=x=>st.filter(v=>v===x).length,bad=RC.wr.filter(Boolean).length,hp=c('help');
+function rcKill(){RC.on=false;RC.want=false;RC.done=true;try{RC.rec&&RC.rec.abort()}catch(e){}}
+function rcFinish(){RC.on=false;RC.want=false;try{RC.rec&&RC.rec.abort()}catch(e){}RC.done=true;const st=RC.st,c=x=>st.filter(v=>v===x).length,bad=RC.wr.filter(Boolean).length,hp=c('help');
 RC.resHtml=`<div class="rcres"><b>${bad===0&&hp===0?'ما شاء الله! تسميع ممتاز 🌟':bad===0?'زين! بدون أخطاء 👍':'خلصت الصفحة'}</b><p>✓ ${c('ok')} كلمة صح من أول مرة · أخطاء ${bad} · ساعدني ${hp}</p>${bad?'<p style="color:#d63b3b">الكلمات الحمرا هي اللي غلطت فيها، راجعها</p>':''}<div class="rcb"><button class="btn" data-rc="again">سمّع مرة ثانية</button>${QD.p[RC.pn+1]?'<button class="btn ghost" data-rc="next">الصفحة اللي بعد ‹</button>':''}</div></div>`;const el=document.getElementById('rcRes');if(el)el.innerHTML=RC.resHtml;
 if(bad===0){lastTap=[innerWidth/2,innerHeight/2];burst('big');chime('win')}else chime('late');rcBar();
 try{const o=JSON.parse(localStorage.getItem('salah-rcl')||'{}');(o[view]=o[view]||{})[RC.pn]={bad,hp,at:nowStr()};localStorage.setItem('salah-rcl',JSON.stringify(o))}catch(e){}}
-function rcBar(){const b=document.getElementById('rcBar');if(!b||!RC)return;b.innerHTML=RC.done?'<button class="btn ghost" data-rc="exit">اكشف الصفحة</button>':`${RC.on?'<button class="btn qp" data-rc="stop">⏸ وقّف</button>':RC.want?'<button class="btn qp" data-rc="stop">⏳ يتحمّل… إلغاء</button>':'<button class="btn qp" data-rc="go">🎙️ '+(RC.st.some(Boolean)||RC.wr.some(Boolean)?'كمّل التسميع':'ابدأ')+'</button>'}<button class="btn ghost" data-rc="help">ساعدني</button>${RC.on||RC.want?'':`<button class="btn ghost" data-rc="eng" style="font-size:12px">${RC.eng==='local'?'على الجهاز':'Google'}</button>`}<button class="btn ghost" data-rc="exit">خروج</button>`}
-function rcClick(x){const a=x.dataset.rc;if(a==='start')rcStart();else if(a==='go')rcListen();else if(a==='stop')rcStop();else if(a==='help')rcHelp();else if(a==='eng'){QOPT.eng=RC.eng==='local'?'google':'local';qoSave();if(QOPT.eng==='google'&&!SR){QOPT.eng='local';qSetMsg('تسميع Google ما يشتغل على هالمتصفح')}RC.eng=QOPT.eng;rcBar()}else if(a==='exit')rcExit();else if(a==='again'){RC=null;rcStart()}else if(a==='next'){const n=RC.pn+1;RC=null;qGoPage(n);setTimeout(rcStart,300)}}
+function rcBar(){const b=document.getElementById('rcBar');if(!b||!RC)return;b.innerHTML=RC.done?'<button class="btn ghost" data-rc="exit">اكشف الصفحة</button>':`${RC.on?'<button class="btn qp" data-rc="stop">⏸ وقّف</button>':RC.want?'<button class="btn qp" data-rc="stop">⏳ يتحمّل… إلغاء</button>':'<button class="btn qp" data-rc="go">🎙️ '+(RC.st.some(Boolean)||RC.wr.some(Boolean)?'كمّل التسميع':'ابدأ')+'</button>'}<button class="btn ghost" data-rc="help">ساعدني</button><button class="btn ghost" data-rc="exit">خروج</button>`}
+function rcClick(x){const a=x.dataset.rc;if(a==='start')rcStart();else if(a==='go')rcListen();else if(a==='stop')rcStop();else if(a==='help')rcHelp();else if(a==='exit')rcExit();else if(a==='again'){RC=null;rcStart()}else if(a==='next'){const n=RC.pn+1;RC=null;qGoPage(n);setTimeout(rcStart,300)}}
 
 function secClick(e){const t=k=>e.target.closest(k);let x;
 if(x=t('[data-tap]')){dzTap();return true}
