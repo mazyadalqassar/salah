@@ -180,8 +180,10 @@ button.back{color:inherit}
 .w{cursor:pointer;border-radius:.25em;transition:background .2s}.w.cur{background:color-mix(in srgb,var(--k) 26%,transparent)}.w.q{cursor:default}
 .rc .w{color:transparent!important;transition:color .35s,background .35s}.rc .w.e{opacity:0}.rc .w.e.r-show{opacity:1;color:var(--ink)!important}
 .rc .ml:not(.mh):not(.mb){border-bottom:1.5px dashed light-dark(#e3d4ad,#2a3a55)}
-.rc .w.r-ok{color:var(--ink)!important}.rc .w.r-pre{color:var(--soft)!important;opacity:.55}.rc .w.r-bad{color:#d63b3b!important;background:#d63b3b22}.rc .w.r-skip{color:#e48a17!important;background:#e48a1726}.rc .w.r-help{color:#2f6fdb!important;background:#2f6fdb1c}
-.rcstat{text-align:center;font-weight:800;font-size:16px;margin-top:10px}
+.rc .w.r-ok{color:var(--ink)!important}.rc .w.r-wait{background:#d63b3b30;box-shadow:inset 0 -3px 0 #d63b3b;animation:rcw 1s ease-in-out infinite}@keyframes rcw{50%{background:#d63b3b10}}.rcwait{color:#d63b3b!important;font-weight:800;font-size:15px!important}
+.rc .w.r-pre{color:var(--soft)!important;opacity:.55}.rc .w.r-bad{color:#d63b3b!important;background:#d63b3b22}.rc .w.r-skip{color:#e48a17!important;background:#e48a1726}.rc .w.r-help{color:#2f6fdb!important;background:#2f6fdb1c}
+.rctop{position:sticky;top:0;z-index:3;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-radius:0 0 14px 14px;padding:4px 0 2px;margin-bottom:6px}.rctop .note{margin:2px 0 0;min-height:1.4em}
+.rcstat{text-align:center;font-weight:800;font-size:16px}
 .rcres{background:var(--card);border:2px solid var(--k);border-radius:20px;padding:14px;text-align:center;margin-top:8px}.rcres b{font-size:21px;color:var(--k)}.rcres p{margin:4px 0 10px;color:var(--soft)}.rcb{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .mpn{text-align:center;font-size:14px;color:var(--soft);font-weight:800;margin-top:4px}
 .mwait{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-weight:800}
@@ -541,10 +543,10 @@ const pn=qPage,P=QD.p[pn],jz=pageJuz(pn),ss=pageSurahs(pn).filter(n=>QM[n]),glyp
 const playing=qPlay&&qAud&&!qAud.paused,rcOn=RC&&RC.pn===pn;wIdx=0;
 return `${secHead(id,ss.length>1?ss.map(n=>QM[n].name).join(' · '):'سورة '+(ss[0]?QM[ss[0]].name:''),'<button class="back" data-qback aria-label="رجوع للسور">'+arrowSvg+'</button>')}
 <div class="mpage-top"><span>الجزء ${arNum(jz)}</span><span>${rcOn?'تبي تبدأ من نص الصفحة؟ اضغط مكان الكلمة':'اضغط على أي آية عشان تسمعها'}</span></div>
-<div class="mpage ${glyph?'gl':'fb'}${rcOn?' rc':''}" id="mpage" style="--pf:'${P.f}'">${wait?'<div class="mwait">جاري تحميل خط المصحف…</div>':''}<div class="mlines" ${wait?'style="visibility:hidden"':''}>${P.l.map(l=>lineHtml(l,glyph)).join('')}</div><div class="mpn">${arNum(pn)}</div></div>
+${rcOn?'<div class="rctop"><div class="rcstat" id="rcStat"></div><p class="note" id="rcHeard"></p></div>':''}<div class="mpage ${glyph?'gl':'fb'}${rcOn?' rc':''}" id="mpage" style="--pf:'${P.f}'">${wait?'<div class="mwait">جاري تحميل خط المصحف…</div>':''}<div class="mlines" ${wait?'style="visibility:hidden"':''}>${P.l.map(l=>lineHtml(l,glyph)).join('')}</div><div class="mpn">${arNum(pn)}</div></div>
 <div class="qnav"><button class="btn ghost" data-qpg="${pn+1}" ${pn>=604?'disabled':''}>› الصفحة اللي بعد</button><button class="btn ghost" data-qpg="${pn-1}" ${pn<=502?'disabled':''}>الصفحة اللي قبل ‹</button></div>
 <p class="note" id="qMsg">${qMsg||(qFallback?'خط المصحف ما تحمّل — الأسطر والصفحات نفس مصحف المدينة':'')}</p>
-${rcOn?`<div class="rcstat" id="rcStat"></div><p class="note" id="rcHeard"></p><div id="rcRes">${RC.resHtml||''}</div><div class="qbar" id="rcBar"></div>`:`<div class="qbar"><button class="btn qp" data-rc="start" style="background:#1f9d55">🎙️ سمّع</button><button class="btn" data-qplay>${playing?'⏸ إيقاف':qPlay?'▶ كمّل':'▶ استمع'}</button><button class="btn ghost" data-qrec>${RECS[QOPT.rec]||'الحصري'}</button><button class="btn ghost" data-qrep aria-label="تكرار الآية">🔁 ×${QOPT.rep}</button></div>`}</div>`}
+${rcOn?`<div id="rcRes">${RC.resHtml||''}</div><div class="qbar" id="rcBar"></div>`:`<div class="qbar"><button class="btn qp" data-rc="start" style="background:#1f9d55">🎙️ سمّع</button><button class="btn" data-qplay>${playing?'⏸ إيقاف':qPlay?'▶ كمّل':'▶ استمع'}</button><button class="btn ghost" data-qrec>${RECS[QOPT.rec]||'الحصري'}</button><button class="btn ghost" data-qrep aria-label="تكرار الآية">🔁 ×${QOPT.rep}</button></div>`}</div>`}
 function fitPage(){const pg=document.getElementById('mpage');if(!pg)return;const box=pg.querySelector('.mlines');if(!box)return;
 box.style.fontSize='40px';box.classList.add('measure');let mx=0;box.querySelectorAll('.ml:not(.mh):not(.mb)').forEach(l=>{mx=Math.max(mx,l.scrollWidth)});box.classList.remove('measure');
 const W=box.clientWidth;if(mx>0&&W>0)box.style.fontSize=Math.min(60,40*W/mx*.985)+'px';}
@@ -579,37 +581,38 @@ const OPENERS=new Set(['اعوذ','بالله','من','الشيطان','الرج
 function rcStart(){if(!SR){qSetMsg('هالمتصفح ما يدعم التسميع — افتح الموقع من Google Chrome');return}
 qStop();const pn=qPage,exp=[];for(const l of QD.p[pn].l)if(Array.isArray(l[0]))for(const w of l)if(w[2]==='w')exp.push({n:AR_N(w[3]),k:w[1],first:/:1$/.test(w[1])});
 exp.forEach((e,i)=>{e.first=e.first&&(i===0||exp[i-1].k!==e.k)});
-RC={pn,exp,st:Array(exp.length).fill(''),base:0,ptr:0,on:false,heard:'',done:false,t0:Date.now()};if(pn===502)rcFrom(exp.findIndex(e=>e.k==='46:1'),true);render(true);rcListen()}
-function rcFrom(i,quiet){if(!RC||RC.done||i<0||RC.st.some((v,j)=>v&&v!=='pre'))return false;RC.st=RC.st.map((v,j)=>j<i?'pre':'');RC.base=i;RC.cur=null;RC.tokens=[];try{RC.rec&&RC.rec.abort()}catch(e){}if(!quiet)rcPaint();return true}
+RC={pn,exp,st:Array(exp.length).fill(''),wr:Array(exp.length).fill(0),start:0,base:0,ptr:0,on:false,heard:'',done:false,t0:Date.now()};if(pn===502)rcFrom(exp.findIndex(e=>e.k==='46:1'),true);render(true);rcListen()}
+function rcFrom(i,quiet){if(!RC||RC.done||i<0||RC.st.some((v,j)=>v&&v!=='pre')||RC.wr.some(Boolean))return false;RC.st=RC.st.map((v,j)=>j<i?'pre':'');RC.wr=RC.wr.map(()=>0);RC.base=i;RC.start=i;RC.cur=null;RC.tokens=[];try{RC.rec&&RC.rec.abort()}catch(e){}if(!quiet)rcPaint();return true}
 function rcListen(){if(!RC||RC.done)return;const r=new SR();r.lang='ar-SA';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;RC.rec=r;RC.on=true;RC.tokens=[];
 r.onresult=e=>{let all='',fin=true;for(let i=0;i<e.results.length;i++){all+=' '+e.results[i][0].transcript;if(!e.results[i].isFinal)fin=false}RC.heard=all.trim();RC.tokens=RC.heard.split(/\s+/).map(AR_N).filter(Boolean);rcAlign(false)};
 r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){RC.on=false;qSetMsg('لازم تسمح للموقع يستخدم المايكروفون (من إعدادات Chrome)')}else if(e.error==='network'){RC.on=false;qSetMsg('التسميع يحتاج إنترنت')}};
 r.onend=()=>{if(!RC||RC.rec!==r)return;rcAlign(true);if(RC.on&&!RC.done)setTimeout(()=>{if(RC&&RC.on&&RC.rec===r)rcListen()},150);else rcBar()};
 try{r.start()}catch(e){}rcBar()}
-function rcAlign(commit){const E=RC.exp,st=RC.st.slice(),T=RC.tokens||[];let p=RC.base,i=0;
+function rcAlign(commit){const E=RC.exp,st=RC.st.slice(),wr=RC.wr.slice(),T=RC.tokens||[];let p=RC.base,i=0,newErr=false;
 const skipHelp=()=>{while(p<E.length&&st[p]==='help')p++};
-while(i<T.length){skipHelp();if(p>=E.length)break;const t=T[i],w=E[p].n;
-if(okSim(t,w)){st[p]='ok';p++;i++;continue}
-if(i+1<T.length&&okSim(t+T[i+1],w)){st[p]='ok';p++;i+=2;continue}
-if(p+1<E.length&&okSim(t,w+E[p+1].n)){st[p]=st[p+1]='ok';p+=2;i++;continue}
-if((E[p].first||p===0)&&OPENERS.has(t)){i++;continue}
-let jumped=false;for(let k=1;k<=3&&p+k<E.length;k++){if(E[p+k].n.length>2&&okSim(t,E[p+k].n)){for(let q=p;q<p+k;q++)if(st[q]!=='help')st[q]='skip';st[p+k]='ok';p+=k+1;i++;jumped=true;break}}if(jumped)continue;
-if(i+1<T.length&&okSim(T[i+1],w)){i++;continue}// كلمة زايدة سمعها الجهاز
+while(i<T.length){skipHelp();if(p>=E.length)break;const t=T[i],w=E[p].n,good=()=>{st[p]=wr[p]?'fix':'ok';p++};
+if(okSim(t,w)){good();i++;continue}
+if(i+1<T.length&&okSim(t+T[i+1],w)){good();i+=2;continue}
+if(p+1<E.length&&!wr[p]&&!wr[p+1]&&okSim(t,w+E[p+1].n)){good();good();i++;continue}
+if((E[p].first||p===RC.start)&&OPENERS.has(t)){i++;continue}
+let back=false;for(let k=1;k<=10&&p-k>=RC.start;k++){if(okSim(t,E[p-k].n)){back=true;break}}if(back){i++;continue}// يعيد من أول الآية عشان يصحح
 if(i+1>=T.length&&!commit)break;// آخر كلمة للحين ما تأكدت
-st[p]='bad';p++;i++}
-skipHelp();RC.cur={st,p};if(commit){RC.st=st;RC.base=p;RC.tokens=[]}
-rcPaint(st);if(p>=E.length&&!RC.done){RC.st=st;RC.base=p;rcFinish()}}
-function rcPaint(st){st=st||RC.st;const pg=document.getElementById('mpage');if(!pg||!RC||RC.pn!==qPage)return;
-pg.querySelectorAll('.w[data-i]').forEach(el=>{const v=st[+el.dataset.i];el.className='w'+(v?' r-'+v:'')});
-const shown=new Set(RC.exp.filter((e,i)=>st[i]).map(e=>e.k)),last={};RC.exp.forEach((e,i)=>last[e.k]=i);
+if(!wr[p]){wr[p]=1;newErr=true}i++}
+skipHelp();RC.cur={st,p,wr};if(commit){RC.st=st;RC.wr=wr;RC.base=p;RC.tokens=[]}
+if(newErr){try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}chime('late')}
+rcPaint(st,p,wr);if(p>=E.length&&!RC.done){RC.st=st;RC.wr=wr;RC.base=p;rcFinish()}}
+function rcPaint(st,p,wr){st=st||RC.st;wr=wr||RC.wr;if(p==null)p=RC.cur?RC.cur.p:RC.base;const pg=document.getElementById('mpage');if(!pg||!RC||RC.pn!==qPage)return;
+const wait=!RC.done&&p<RC.exp.length&&wr[p]&&!st[p];
+pg.querySelectorAll('.w[data-i]').forEach(el=>{const i=+el.dataset.i,v=st[i];el.className='w'+(v==='fix'?' r-bad':v?' r-'+v:'')+(wait&&i===p?' r-wait':'')});
+const last={};RC.exp.forEach((e,i)=>last[e.k]=i);
 pg.querySelectorAll('.w.e').forEach(el=>{const k=el.dataset.k;el.classList.toggle('r-show',last[k]!=null&&!!st[last[k]])});
-const c=x=>st.filter(v=>v===x).length,s=document.getElementById('rcStat');if(s)s.innerHTML=`✓ ${c('ok')} &nbsp; <span style="color:#d63b3b">✗ ${c('bad')}</span> &nbsp; <span style="color:#e48a17">نسيت ${c('skip')}</span> &nbsp; ساعدني ${c('help')}`;
-const h=document.getElementById('rcHeard');if(h)h.textContent=RC.heard?'سمعتك تقول: '+RC.heard.split(' ').slice(-8).join(' '):(RC.on?'أسمعك… ابدأ القراءة 🎙️':'')}
-function rcHelp(){if(!RC||RC.done)return;const p=RC.cur?RC.cur.p:RC.base;if(p>=RC.exp.length)return;RC.st[p]='help';rcAlign(false)}
+const c=x=>st.filter(v=>v===x).length,nErr=wr.filter(Boolean).length,s=document.getElementById('rcStat');if(s)s.innerHTML=`✓ ${c('ok')} &nbsp; <span style="color:#d63b3b">أخطاء ${nErr}</span> &nbsp; <span style="color:#2f6fdb">ساعدني ${c('help')}</span>`;
+const h=document.getElementById('rcHeard');if(h){h.className='note'+(wait?' rcwait':'');h.textContent=wait?'✗ في غلط هني — صحّح الكلمة وكمّل (أو اضغط ساعدني)':RC.heard?'سمعتك تقول: '+RC.heard.split(' ').slice(-8).join(' '):(RC.on?'أسمعك… ابدأ القراءة 🎙️':'')}}
+function rcHelp(){if(!RC||RC.done)return;const p=RC.cur?RC.cur.p:RC.base;if(p>=RC.exp.length)return;RC.st[p]='help';if(RC.cur)RC.cur.st[p]='help';rcAlign(false)}
 function rcStop(){if(!RC)return;RC.on=false;try{RC.rec&&RC.rec.stop()}catch(e){}rcBar()}
 function rcExit(){if(RC){RC.on=false;RC.done=true;try{RC.rec&&RC.rec.abort()}catch(e){}}RC=null;render(true)}
-function rcFinish(){RC.done=true;RC.on=false;try{RC.rec&&RC.rec.abort()}catch(e){}const st=RC.st,c=x=>st.filter(v=>v===x).length,bad=c('bad')+c('skip'),hp=c('help');
-RC.resHtml=`<div class="rcres"><b>${bad===0&&hp===0?'ما شاء الله! تسميع ممتاز 🌟':bad===0?'زين! بدون أخطاء 👍':'خلصت الصفحة'}</b><p>✓ ${c('ok')} كلمة صح · ✗ ${c('bad')} غلط · نسيت ${c('skip')} · ساعدني ${hp}</p><div class="rcb"><button class="btn" data-rc="again">سمّع مرة ثانية</button>${QD.p[RC.pn+1]?'<button class="btn ghost" data-rc="next">الصفحة اللي بعد ‹</button>':''}</div></div>`;const el=document.getElementById('rcRes');if(el)el.innerHTML=RC.resHtml;
+function rcFinish(){RC.done=true;RC.on=false;try{RC.rec&&RC.rec.abort()}catch(e){}const st=RC.st,c=x=>st.filter(v=>v===x).length,bad=RC.wr.filter(Boolean).length,hp=c('help');
+RC.resHtml=`<div class="rcres"><b>${bad===0&&hp===0?'ما شاء الله! تسميع ممتاز 🌟':bad===0?'زين! بدون أخطاء 👍':'خلصت الصفحة'}</b><p>✓ ${c('ok')} كلمة صح من أول مرة · أخطاء ${bad} · ساعدني ${hp}</p>${bad?'<p style="color:#d63b3b">الكلمات الحمرا هي اللي غلطت فيها، راجعها</p>':''}<div class="rcb"><button class="btn" data-rc="again">سمّع مرة ثانية</button>${QD.p[RC.pn+1]?'<button class="btn ghost" data-rc="next">الصفحة اللي بعد ‹</button>':''}</div></div>`;const el=document.getElementById('rcRes');if(el)el.innerHTML=RC.resHtml;
 if(bad===0){lastTap=[innerWidth/2,innerHeight/2];burst('big');chime('win')}else chime('late');rcBar();
 try{const o=JSON.parse(localStorage.getItem('salah-rcl')||'{}');(o[view]=o[view]||{})[RC.pn]={bad,hp,at:nowStr()};localStorage.setItem('salah-rcl',JSON.stringify(o))}catch(e){}}
 function rcBar(){const b=document.getElementById('rcBar');if(!b||!RC)return;b.innerHTML=RC.done?'<button class="btn ghost" data-rc="exit">اكشف الصفحة</button>':`${RC.on?'<button class="btn qp" data-rc="stop">⏸ وقّف</button>':'<button class="btn qp" data-rc="go">🎙️ كمّل التسميع</button>'}<button class="btn ghost" data-rc="help">ساعدني</button><button class="btn ghost" data-rc="exit">خروج</button>`}
