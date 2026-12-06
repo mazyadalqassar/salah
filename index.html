@@ -168,12 +168,19 @@ button.back{color:inherit}
 .sr .sn{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--k) 14%,var(--bg));color:var(--k);font-weight:800;font-size:18px}
 .sr b{display:block;font-size:18px;line-height:1.2}.sr small{font-size:13px;color:var(--soft)}.sr .go{font-size:22px;color:var(--soft);font-weight:800}
 .sr.cont{border-color:var(--k);background:color-mix(in srgb,var(--k) 8%,var(--card))}.sr.cont .sn{background:var(--k);color:#fff}
-.qinfo{margin:-4px 0 10px;color:var(--soft);font-size:14px}
-.mushaf{background:light-dark(#fffdf5,#131e31);border:2px solid light-dark(#e8d9b5,#2a3a55);border-radius:22px;padding:14px 14px 18px;font-family:"Amiri Quran",serif;font-size:var(--qs,28px);line-height:2.25;text-align:start;word-spacing:.04em;color:var(--ink);box-shadow:inset 0 0 0 5px light-dark(#fbf3df,#17243a)}
-.bsm{text-align:center;font-size:1em;margin:2px 0 8px;color:var(--k)}
-.ay{cursor:pointer;border-radius:10px;transition:background .25s;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.ay.cur{background:color-mix(in srgb,var(--k) 22%,transparent)}
-.an{display:inline-grid;place-items:center;min-width:1.25em;height:1.25em;padding:0 .12em;border-radius:50%;border:2px solid color-mix(in srgb,var(--k) 70%,transparent);font-family:"Baloo Bhaijaan 2",sans-serif;font-size:.5em;font-weight:800;line-height:1;margin-inline:.3em;vertical-align:.35em;color:var(--k)}
+.mpage-top{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin:-4px 2px 6px}
+.mpage{position:relative;background:light-dark(#fffdf5,#131e31);border:2px solid light-dark(#d9c48f,#2a3a55);border-radius:16px;padding:12px 10px 6px;color:var(--ink);box-shadow:inset 0 0 0 4px light-dark(#fbf3df,#17243a),inset 0 0 0 6px light-dark(#e8d9b5,#2a3a55);min-height:300px}
+.mlines{direction:rtl;font-size:22px;padding:0 4px}
+.ml{display:flex;justify-content:space-between;align-items:center;white-space:nowrap;height:1.95em;line-height:1}
+.mh,.mb{justify-content:center}
+.mh{margin:.15em 0;border-radius:.5em;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--k) 14%,transparent) 15%,color-mix(in srgb,var(--k) 14%,transparent) 85%,transparent);border-block:2px solid color-mix(in srgb,var(--k) 45%,transparent);color:var(--k)}
+.gl .w{font-family:var(--pf)}.gl .qh{font-family:"QCF4_QBSML";font-size:1.25em}.gl .qb{font-family:"QCF4_Hafs_01"}
+.fb .w,.fb .qbf{font-family:"Amiri Quran",serif}.fb .qhf{font-weight:800;font-size:.9em}.fb .ml{gap:.15em}
+.measure .ml{width:max-content;justify-content:flex-start}
+.w{cursor:pointer;border-radius:.25em;transition:background .2s}.w.cur{background:color-mix(in srgb,var(--k) 26%,transparent)}.w.q{cursor:default}
+.mpn{text-align:center;font-size:14px;color:var(--soft);font-weight:800;margin-top:4px}
+.mwait{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-weight:800}
+.an{display:inline-grid;place-items:center;min-width:1.3em;height:1.3em;border-radius:50%;border:2px solid color-mix(in srgb,var(--k) 70%,transparent);font-family:"Baloo Bhaijaan 2",sans-serif;font-size:.5em;font-weight:800;color:var(--k)}
 .qnav{display:flex;justify-content:space-between;gap:8px;margin-top:12px}.qnav .btn{font-size:14px}
 .qbar{position:sticky;bottom:10px;z-index:3;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);border:2px solid var(--line);border-radius:20px;padding:8px;margin-top:10px;box-shadow:0 12px 28px -12px rgb(0 0 0 / .4)}
 .qbar{flex-wrap:nowrap}.qbar .btn{min-height:44px;padding:6px 10px;font-size:14px}.qbar .qp{flex:1 1 auto}
@@ -359,11 +366,11 @@ let owner=null;try{owner=localStorage.getItem('salah-owner')}catch(e){}
 const setOwner=o=>{owner=o;try{o?localStorage.setItem('salah-owner',o):localStorage.removeItem('salah-owner')}catch(e){}};
 function route(){let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}const[a,b]=h.split('/');
 if(!owner){view='home';sec='hub'}else if(owner==='parents'){view=KIDS[a]?a:'parents';sec=KIDS[a]&&SECS[b]?b:'hub'}else{view=owner;sec=SECS[a]?a:'hub'}
-off=0;qStop();qSurah=null;closeSheet();enterAnim();render(true);scrollTo(0,0)}
+off=0;qStop();qPage=null;closeSheet();enterAnim();render(true);scrollTo(0,0)}
 let justMarked=null,lastTap=[innerWidth/2,innerHeight/2],shownPts=null,enterT=0;
 document.addEventListener('pointerdown',e=>{lastTap=[e.clientX,e.clientY]},true);
 function enterAnim(){app.classList.add('enter');clearTimeout(enterT);enterT=setTimeout(()=>app.classList.remove('enter'),1600)}
-function afterRender(){setTimeout(checkAwards,700);app.querySelectorAll('.anim').forEach((el,i)=>el.style.setProperty('--i',Math.min(i,14)));
+function afterRender(){if(sec==='quran'&&qPage&&KIDS[view])fitPage();setTimeout(checkAwards,700);app.querySelectorAll('.anim').forEach((el,i)=>el.style.setProperty('--i',Math.min(i,14)));
 const b=app.querySelector('.pts b');if(b){const t=+b.textContent;if(shownPts!==null&&t!==shownPts&&!isNaN(t)){const from=shownPts,st=performance.now();b.classList.add('bump');const step=n=>{const k=Math.min(1,(n-st)/700);b.textContent=Math.round(from+(t-from)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}shownPts=t}
 try{window.salah3d&&window.salah3d.setColor(getComputedStyle(document.documentElement).getPropertyValue('--k').trim())}catch(e){}}
 let actx=null;function chime(kind){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const notes=kind==='win'?[523,659,784,1047]:kind==='late'?[440,523]:[659,988];notes.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+i*0.09;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.45);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.5)})}catch(e){}try{navigator.vibrate&&navigator.vibrate(kind==='win'?[40,60,40]:25)}catch(e){}}
@@ -416,7 +423,7 @@ ${ptsCard(id)}
 ${tile('prayer','الصلاة',`صليت ${done} من 5<br>${due?cur.n+' حان وقتها!':next?next.n+' بعد '+dur(w[next.k][0]-now):'تصبح على خير'}`,due?'<i class="ping"></i>':'')}
 ${tile('beh','السلوكيات',owner==='parents'?`قيّموا سلوك اليوم<br>${nb} من ${BEH.length}`:`اليوم ${nb} سلوك طيب<br>+${bPts(id,today)} نقطة`)}
 ${tile('dhikr','الأذكار',`التسبيح والتهليل…<br>اليوم ${dzTotal(id,today)} ذكر`)}
-${tile('quran','القرآن الكريم',ql?`آخر سورة: ${ql.name}<br>الأجزاء ٢٦–٣٠`:'الأجزاء الخمسة الأخيرة<br>من ٢٦ إلى ٣٠')}
+${tile('quran','القرآن الكريم',ql&&ql.page?`آخر صفحة: ${arNum(ql.page)}${ql.name?' · '+ql.name:''}<br>الأجزاء ٢٦–٣٠`:'الأجزاء الخمسة الأخيرة<br>من ٢٦ إلى ٣٠')}
 ${tile('rewards','التحديات والجوائز',`رصيدي ${balance(id)} نقطة · فزت بـ ${won} من ${CH.length} تحديات هالأسبوع`)}
 </div>
 <p class="note">${loadNote||(online?'بابا وماما يشوفون تقدمك ✓':'')}</p>`}
@@ -486,44 +493,75 @@ const tp=app.querySelector('.tapper');if(tp){tp.classList.remove('hit');void tp.
 if(st.goal&&r.cur===st.goal){if(tp){const b=tp.getBoundingClientRect();lastTap=[b.left+b.width/2,b.top+b.height/2]}burst('big');chime('win')}else tickSnd()}
 function tickSnd(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.08);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.09)}catch(e){}try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
 
-/* ---------- القرآن: الأجزاء ٢٦–٣٠ ---------- */
-let QD=null,qLoading=false,qErr=false,qJuz=30,qSurah=null,qFrom=1,qPlay=-1,qAud=null,qNext=null,qRepN=0,qMsg='';
-const QOPT={rec:'ar.husary',rep:1,fs:28};try{Object.assign(QOPT,JSON.parse(localStorage.getItem('salah-qo')||'{}'))}catch(e){}
+/* ---------- القرآن: الأجزاء ٢٦–٣٠ بصفحات وأسطر مصحف المدينة ---------- */
+let QD=null,qLoading=false,qErr=false,qJuz=30,qPage=null,qPlay=null,qAud=null,qNext=null,qRepN=0,qMsg='',qFallback=false,qSwipe=null;
+const QOPT={rec:'ar.husary',rep:1};try{Object.assign(QOPT,JSON.parse(localStorage.getItem('salah-qo')||'{}'))}catch(e){}
 const qoSave=()=>{try{localStorage.setItem('salah-qo',JSON.stringify(QOPT))}catch(e){}};
 const RECS={'ar.husary':'الحصري','ar.alafasy':'العفاسي'};
-const JUZ={26:[[46,1],[51,30],'الأحقاف'],27:[[51,31],[57,29],'الذاريات'],28:[[58,1],[66,12],'قد سمع'],29:[[67,1],[77,50],'تبارك'],30:[[78,1],[114,6],'عمّ']};
-const BSM='بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
-function loadQ(){if(qLoading)return;qLoading=true;qErr=false;fetch('quran.json?v=1').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{QD=j;qLoading=false;render(true)}).catch(()=>{qLoading=false;qErr=true;render(true)})}
-const qS=n=>QD&&QD.s.find(s=>s.n===n);
-function juzList(j){const[[s1,a1],[s2,a2]]=JUZ[j];return QD.s.filter(s=>s.n>=s1&&s.n<=s2).map(s=>({s,from:s.n===s1?a1:1,to:s.n===s2?a2:s.v.length}))}
+const JUZ={26:[502,521,'الأحقاف',[46,1]],27:[522,541,'الذاريات',[51,31]],28:[542,561,'قد سمع',[58,1]],29:[562,581,'تبارك',[67,1]],30:[582,604,'عمّ',[78,1]]};
+const FONT_BASE='https://cdn.jsdelivr.net/npm/quran-qcf4@1.1.0/fonts-woff2/';
+const QM={},QFIRST={};// QM[sura]={n,name,t,g,c} · QFIRST['s:a']=page
+function loadQ(){if(qLoading)return;qLoading=true;qErr=false;fetch('mushaf.json?v=1').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
+for(const[n,name,t,g,c]of j.s)QM[n]={n,name,t,g,c};
+for(const pn in j.p)for(const l of j.p[pn].l)if(Array.isArray(l[0]))for(const w of l)if(!QFIRST[w[1]])QFIRST[w[1]]=+pn;
+QD=j;qLoading=false;render(true)}).catch(()=>{qLoading=false;qErr=true;render(true)})}
+const fontReady={};
+function needFont(name){if(fontReady[name])return fontReady[name];
+const f=new FontFace(name,`url(${FONT_BASE}${name}${name==='QCF4_QBSML'?'':'_W'}.woff2) format("woff2")`);
+return fontReady[name]=Promise.race([f.load().then(x=>{document.fonts.add(x);return true}),new Promise((_,no)=>setTimeout(()=>no('t'),15000))]).catch(e=>{delete fontReady[name];throw e})}
+function pageFonts(pn){const P=QD.p[pn],s=new Set([P.f]);for(const l of P.l){if(l[0]==='h')s.add('QCF4_QBSML');if(l[0]==='b')s.add('QCF4_Hafs_01')}return[...s]}
+const fontsLoaded=pn=>pageFonts(pn).every(n=>fontReady[n]&&fontReady[n].done);
+function prepPage(pn){if(fontsLoaded(pn)||qFallback)return;Promise.all(pageFonts(pn).map(n=>needFont(n).then(()=>{fontReady[n].done=1}))).then(()=>{if(qPage===pn)render(true)}).catch(()=>{qFallback=true;if(qPage===pn)render(true)})}
+const pageJuz=pn=>+Object.keys(JUZ).find(j=>pn>=JUZ[j][0]&&pn<=JUZ[j][1]);
+const pageSurahs=pn=>[...new Set(QD.p[pn].l.flatMap(l=>Array.isArray(l[0])?l.map(w=>+w[1].split(':')[0]):l[0]==='h'?[l[1]]:[]))];
+function surahsOfJuz(j){const[a,b,,[s0,a0]]=JUZ[j],out=[];for(let n=s0;n<=114;n++){const m=QM[n];if(!m)continue;const key=n+':'+(n===s0?a0:1),pg=QFIRST[key];if(!pg||pg>b)break;out.push({m,pg,from:n===s0?a0:1})}return out}
+const chr=c=>String.fromCodePoint(c);
+function lineHtml(l,glyph){
+if(l[0]==='h'){const m=QM[l[1]];return `<div class="ml mh">${glyph?`<span class="qh">${chr(l[2])}</span>`:`<span class="qhf">سورة ${m?m.name:''}</span>`}</div>`}
+if(l[0]==='b')return `<div class="ml mb">${glyph?`<span class="qb">${chr(l[1])}</span>`:'<span class="qbf">'+BSM+'</span>'}</div>`;
+return `<div class="ml">${l.map(w=>{const cur=qPlay===w[1]?' cur':'';if(w[2]==='q')return glyph?`<span class="w q">${chr(w[0])}</span>`:'<span class="w q">۞</span>';
+if(w[2]==='e')return `<span class="w e${cur}" data-k="${w[1]}">${glyph?chr(w[0]):'<span class="an">'+arNum(+w[1].split(':')[1])+'</span>'}</span>`;
+return `<span class="w${cur}" data-k="${w[1]}">${glyph?chr(w[0]):w[3]}</span>`}).join('')}</div>`}
+const BSM='بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ';
 function quranSec(id){
 if(!QD){loadQ();return `${secHead(id,'القرآن الكريم')}<div class="grid" style="text-align:center">${qErr?'ما قدرنا نحمّل المصحف — تأكد من الإنترنت<br><button class="btn" style="margin-top:10px" data-qretry>حاول مرة ثانية</button>':'جاري تحميل المصحف…'}</div>`}
-if(qSurah==null){let ql=null;try{ql=JSON.parse(localStorage.getItem('salah-ql')||'{}')[id]}catch(e){}
+if(qPage==null){let ql=null;try{ql=JSON.parse(localStorage.getItem('salah-ql')||'{}')[id]}catch(e){}
 return `${secHead(id,'القرآن الكريم')}
 <div class="jz">${[30,29,28,27,26].map(j=>`<button class="${j===qJuz?'sel':''}" data-jz="${j}"><b>${arNum(j)}</b><small>${JUZ[j][2]}</small></button>`).join('')}</div>
-${ql&&qS(ql.n)?`<button class="sr cont anim" data-sr="${ql.n}" data-from="1"><span class="sn">▶</span><span><b>كمّل: سورة ${ql.name}</b><small>آخر سورة فتحتها</small></span><span class="go">‹</span></button>`:''}
-<div class="sec">الجزء ${arNum(qJuz)} — جزء ${JUZ[qJuz][2]}<span>${juzList(qJuz).length} سورة</span></div>
-${juzList(qJuz).map(({s,from,to})=>{const part=from>1||to<s.v.length;return `<button class="sr anim" data-sr="${s.n}" data-from="${from}"><span class="sn">${arNum(s.n)}</span><span><b>سورة ${s.name}</b><small>${s.t==='m'?'مكية':'مدنية'} · ${part?'من الآية '+arNum(from)+' إلى '+arNum(to):arNum(s.v.length)+' آية'}</small></span><span class="go">‹</span></button>`}).join('')}`}
-const s=qS(qSurah),prev=QD.s[QD.s.indexOf(s)-1],nxt=QD.s[QD.s.indexOf(s)+1],playing=qPlay>=0&&qAud&&!qAud.paused;
-return `${secHead(id,'سورة '+s.name,'<button class="back" data-qback aria-label="رجوع للسور">'+arrowSvg+'</button>')}
-<p class="qinfo">${s.t==='m'?'مكية':'مدنية'} · ${arNum(s.v.length)} آية · اضغط على أي آية عشان تسمعها</p>
-<div class="mushaf" style="--qs:${QOPT.fs}px"><div class="bsm">${BSM}</div>${s.v.map((t,i)=>`<span class="ay ${i===qPlay?'cur':''}" data-ay="${i}">${t}<span class="an">${arNum(i+1)}</span></span> `).join('')}</div>
-<div class="qnav">${nxt?`<button class="btn ghost" data-qgo="${nxt.n}">› سورة ${nxt.name}</button>`:'<span></span>'}${prev?`<button class="btn ghost" data-qgo="${prev.n}">سورة ${prev.name} ‹</button>`:'<span></span>'}</div>
-<p class="note" id="qMsg">${qMsg}</p>
-<div class="qbar"><button class="btn qp" data-qplay>${playing?'⏸ إيقاف':qPlay>=0?'▶ كمّل':'▶ استمع'}</button><button class="btn ghost" data-qrec>${RECS[QOPT.rec]||'الحصري'}</button><button class="btn ghost" data-qrep aria-label="تكرار الآية">🔁 ×${QOPT.rep}</button><button class="btn ghost" data-qfs="-2" aria-label="تصغير الخط">أ−</button><button class="btn ghost" data-qfs="2" aria-label="تكبير الخط">أ+</button></div>`}
-const qUrl=(s,i)=>`https://cdn.islamic.network/quran/audio/128/${QOPT.rec}/${s.g+i+1}.mp3`;
-function qOpen(n,from){qStop();qSurah=n;qFrom=from||1;qMsg='';const s=qS(n);try{const o=JSON.parse(localStorage.getItem('salah-ql')||'{}');o[view]={n,name:s.name};localStorage.setItem('salah-ql',JSON.stringify(o))}catch(e){}
-render(true);requestAnimationFrame(()=>{const el=qFrom>1&&app.querySelector(`[data-ay="${qFrom-1}"]`);if(el)el.scrollIntoView({block:'center'});else scrollTo(0,0)})}
+${ql&&QD.p[ql.page]?`<button class="sr cont anim" data-pg="${ql.page}"><span class="sn">▶</span><span><b>كمّل من صفحة ${arNum(ql.page)}</b><small>${ql.name?'سورة '+ql.name:'آخر صفحة فتحتها'}</small></span><span class="go">‹</span></button>`:''}
+<div class="sec">الجزء ${arNum(qJuz)} — جزء ${JUZ[qJuz][2]}<span>من صفحة ${arNum(JUZ[qJuz][0])} إلى ${arNum(JUZ[qJuz][1])}</span></div>
+${surahsOfJuz(qJuz).map(({m,pg,from})=>`<button class="sr anim" data-pg="${pg}" data-sk="${m.n}:${from}"><span class="sn">${arNum(m.n)}</span><span><b>سورة ${m.name}</b><small>${m.t==='m'?'مكية':'مدنية'} · ${from>1?'تكملة من الآية '+arNum(from):arNum(m.c)+' آية'} · صفحة ${arNum(pg)}</small></span><span class="go">‹</span></button>`).join('')}`}
+const pn=qPage,P=QD.p[pn],jz=pageJuz(pn),ss=pageSurahs(pn).filter(n=>QM[n]),glyph=fontsLoaded(pn)&&!qFallback,wait=!glyph&&!qFallback;prepPage(pn);
+const playing=qPlay&&qAud&&!qAud.paused;
+return `${secHead(id,ss.length>1?ss.map(n=>QM[n].name).join(' · '):'سورة '+(ss[0]?QM[ss[0]].name:''),'<button class="back" data-qback aria-label="رجوع للسور">'+arrowSvg+'</button>')}
+<div class="mpage-top"><span>الجزء ${arNum(jz)}</span><span>اضغط على أي آية عشان تسمعها</span></div>
+<div class="mpage ${glyph?'gl':'fb'}" id="mpage" style="--pf:'${P.f}'">${wait?'<div class="mwait">جاري تحميل خط المصحف…</div>':''}<div class="mlines" ${wait?'style="visibility:hidden"':''}>${P.l.map(l=>lineHtml(l,glyph)).join('')}</div><div class="mpn">${arNum(pn)}</div></div>
+<div class="qnav"><button class="btn ghost" data-qpg="${pn+1}" ${pn>=604?'disabled':''}>› الصفحة اللي بعد</button><button class="btn ghost" data-qpg="${pn-1}" ${pn<=502?'disabled':''}>الصفحة اللي قبل ‹</button></div>
+<p class="note" id="qMsg">${qMsg||(qFallback?'خط المصحف ما تحمّل — الأسطر والصفحات نفس مصحف المدينة':'')}</p>
+<div class="qbar"><button class="btn qp" data-qplay>${playing?'⏸ إيقاف':qPlay?'▶ كمّل':'▶ استمع'}</button><button class="btn ghost" data-qrec>${RECS[QOPT.rec]||'الحصري'}</button><button class="btn ghost" data-qrep aria-label="تكرار الآية">🔁 ×${QOPT.rep}</button></div>`}
+function fitPage(){const pg=document.getElementById('mpage');if(!pg)return;const box=pg.querySelector('.mlines');if(!box)return;
+box.style.fontSize='40px';box.classList.add('measure');let mx=0;box.querySelectorAll('.ml:not(.mh):not(.mb)').forEach(l=>{mx=Math.max(mx,l.scrollWidth)});box.classList.remove('measure');
+const W=box.clientWidth;if(mx>0&&W>0)box.style.fontSize=Math.min(60,40*W/mx*.985)+'px';}
+addEventListener('resize',()=>{if(sec==='quran'&&qPage)fitPage()});
+const qUrl=k=>{const[s,a]=k.split(':').map(Number);return `https://cdn.islamic.network/quran/audio/128/${QOPT.rec}/${QM[s].g+a}.mp3`};
+const qNextKey=k=>{const[s,a]=k.split(':').map(Number);if(a<QM[s].c)return s+':'+(a+1);return QM[s+1]?(s+1)+':1':null};
+function qGoPage(pn,keep){if(!QD.p[pn])return;if(!keep)qStop();qPage=pn;qMsg='';const ss=pageSurahs(pn).filter(n=>QM[n]);try{const o=JSON.parse(localStorage.getItem('salah-ql')||'{}');o[view]={page:pn,name:ss.length?QM[ss[ss.length-1]].name:''};localStorage.setItem('salah-ql',JSON.stringify(o))}catch(e){}
+const nx=pn+1;if(QD.p[nx])QD.p[nx].f&&!qFallback&&needFont(QD.p[nx].f).then(()=>{fontReady[QD.p[nx].f].done=1}).catch(()=>{});
+render(true);scrollTo(0,0)}
 function qAudio(){if(qAud)return qAud;qAud=new Audio();qAud.preload='auto';
-qAud.addEventListener('ended',()=>{const s=qS(qSurah);if(!s)return;qRepN++;if(qRepN<QOPT.rep){qAud.currentTime=0;qAud.play().catch(()=>{});return}if(qPlay+1<s.v.length){qPlayAt(qPlay+1)}else{qStop();qSetMsg('خلصت السورة — ما شاء الله عليك!')}});
-qAud.addEventListener('error',()=>{if(qPlay>=0){qSetMsg('ما قدرنا نشغّل الصوت — تأكد من الإنترنت');qStop()}});
+qAud.addEventListener('ended',()=>{if(!qPlay)return;qRepN++;if(qRepN<QOPT.rep){qAud.currentTime=0;qAud.play().catch(()=>{});return}const n=qNextKey(qPlay);if(n&&QFIRST[n]){qPlayKey(n)}else{qStop();qSetMsg('خلصت — ما شاء الله عليك!')}});
+qAud.addEventListener('error',()=>{if(qPlay){qSetMsg('ما قدرنا نشغّل الصوت — تأكد من الإنترنت');qStop()}});
 qAud.addEventListener('play',qMark);qAud.addEventListener('pause',qMark);return qAud}
-function qPlayAt(i){const s=qS(qSurah);if(!s)return;qPlay=i;qRepN=0;qSetMsg('');const a=qAudio();a.src=qUrl(s,i);a.play().catch(()=>{qSetMsg('اضغط استمع مرة ثانية');qMark()});if(i+1<s.v.length){qNext=new Audio();qNext.preload='auto';qNext.src=qUrl(s,i+1)}qMark(true)}
-function qStop(){qPlay=-1;qRepN=0;try{qAud&&qAud.pause()}catch(e){}qMark()}
+function qPlayKey(k){qPlay=k;qRepN=0;qSetMsg('');const pg=QFIRST[k];if(pg&&pg!==qPage){qGoPage(pg,true)}const a=qAudio();a.src=qUrl(k);a.play().catch(()=>{qSetMsg('اضغط استمع مرة ثانية');qMark()});const n=qNextKey(k);if(n&&QM[+n.split(':')[0]]){qNext=new Audio();qNext.preload='auto';qNext.src=qUrl(n)}qMark()}
+function qStop(){qPlay=null;qRepN=0;try{qAud&&qAud.pause()}catch(e){}qMark()}
 function qSetMsg(m){qMsg=m;const el=document.getElementById('qMsg');if(el)el.textContent=m}
-function qMark(scroll){app.querySelectorAll('.ay.cur').forEach(e=>e.classList.remove('cur'));const el=qPlay>=0&&app.querySelector(`[data-ay="${qPlay}"]`);if(el){el.classList.add('cur');if(scroll===true)el.scrollIntoView({block:'center',behavior:'smooth'})}
-const b=app.querySelector('[data-qplay]');if(b)b.textContent=qPlay>=0&&qAud&&!qAud.paused?'⏸ إيقاف':qPlay>=0?'▶ كمّل':'▶ استمع'}
-function qToggle(){if(qPlay<0){qPlayAt(Math.max(0,qFrom-1));return}const a=qAudio();if(a.paused)a.play().catch(()=>{});else a.pause()}
+function qMark(){app.querySelectorAll('.w.cur').forEach(e=>e.classList.remove('cur'));if(qPlay)app.querySelectorAll(`.w[data-k="${qPlay}"]`).forEach(e=>e.classList.add('cur'));
+const b=app.querySelector('[data-qplay]');if(b)b.textContent=qPlay&&qAud&&!qAud.paused?'⏸ إيقاف':qPlay?'▶ كمّل':'▶ استمع'}
+function qToggle(){if(!qPlay){const f=app.querySelector('.w[data-k]');if(f)qPlayKey(f.dataset.k);return}const a=qAudio();if(a.paused)a.play().catch(()=>{});else a.pause()}
+app.addEventListener('touchstart',e=>{if(sec==='quran'&&qPage&&e.target.closest('#mpage')){const t=e.touches[0];qSwipe=[t.clientX,t.clientY,Date.now()]}},{passive:true});
+app.addEventListener('touchend',e=>{if(!qSwipe)return;const t=e.changedTouches[0],dx=t.clientX-qSwipe[0],dy=t.clientY-qSwipe[1],dt=Date.now()-qSwipe[2];qSwipe=null;
+if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&dt<700){qSwiped=Date.now();qGoPage(qPage+(dx>0?1:-1))}},{passive:true});
+let qSwiped=0;
 function secClick(e){const t=k=>e.target.closest(k);let x;
 if(x=t('[data-tap]')){dzTap();return true}
 if(x=t('[data-dz]')){dzSet(view).sel=x.dataset.dz;dzSave();render(true);return true}
@@ -531,15 +569,15 @@ if(x=t('[data-goal]')){dzSet(view).goal=+x.dataset.goal;dzSave();render(true);re
 if(t('[data-dzreset]')){const r=dzRec(view,prayerDay(Date.now()))[dzSet(view).sel];if(r){r.cur=0;dzSave()}render(true);return true}
 if(t('[data-qretry]')){loadQ();render(true);return true}
 if(x=t('[data-jz]')){qJuz=+x.dataset.jz;render(true);return true}
-if(x=t('[data-sr]')){qOpen(+x.dataset.sr,+x.dataset.from);return true}
-if(x=t('[data-qgo]')){qOpen(+x.dataset.qgo,1);return true}
-if(t('[data-qback]')){qStop();qSurah=null;render(true);scrollTo(0,0);return true}
-if(x=t('[data-ay]')){qPlayAt(+x.dataset.ay);return true}
+if(x=t('[data-pg]')){qGoPage(+x.dataset.pg);return true}
+if(x=t('[data-qpg]')){qGoPage(+x.dataset.qpg);return true}
+if(t('[data-qback]')){qStop();qPage=null;render(true);scrollTo(0,0);return true}
+if(x=t('.w[data-k]')){if(Date.now()-qSwiped<400)return true;qPlayKey(x.dataset.k);return true}
 if(t('[data-qplay]')){qToggle();return true}
-if(t('[data-qrec]')){const k=Object.keys(RECS);QOPT.rec=k[(k.indexOf(QOPT.rec)+1)%k.length];qoSave();const p=qPlay;if(p>=0)qPlayAt(p);render(true);return true}
+if(t('[data-qrec]')){const k=Object.keys(RECS);QOPT.rec=k[(k.indexOf(QOPT.rec)+1)%k.length];qoSave();const p=qPlay;render(true);if(p)qPlayKey(p);return true}
 if(t('[data-qrep]')){QOPT.rep=QOPT.rep===1?3:QOPT.rep===3?5:1;qoSave();render(true);return true}
-if(x=t('[data-qfs]')){QOPT.fs=Math.max(20,Math.min(44,QOPT.fs+(+x.dataset.qfs)));qoSave();const m=app.querySelector('.mushaf');if(m)m.style.setProperty('--qs',QOPT.fs+'px');return true}
 return false}
+
 
 
 function parents(){const now=Date.now(),today=prayerDay(now);document.documentElement.style.setProperty('--k','#1d2433');
