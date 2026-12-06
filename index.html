@@ -581,8 +581,8 @@ const OPENERS=new Set(['اعوذ','بالله','من','الشيطان','الرج
 function rcStart(){const eng='google';if(!SR){qSetMsg('هالمتصفح ما يدعم التسميع — افتح الموقع من Google Chrome');return}
 qStop();const pn=qPage,exp=[];for(const l of QD.p[pn].l)if(Array.isArray(l[0]))for(const w of l)if(w[2]==='w')exp.push({n:AR_N(w[3]),raw:w[3],k:w[1],first:/:1$/.test(w[1])});
 exp.forEach((e,i)=>{e.first=e.first&&(i===0||exp[i-1].k!==e.k)});
-RC={pn,exp,st:Array(exp.length).fill(''),wr:Array(exp.length).fill(0),start:0,base:0,ptr:0,on:false,heard:'',done:false,t0:Date.now(),eng,lastFinal:0};if(pn===502)rcFrom(exp.findIndex(e=>e.k==='46:1'),true);render(true);rcListen()}
-function rcFrom(i,quiet){if(!RC||RC.done||i<0||RC.st.some((v,j)=>v&&v!=='pre')||RC.wr.some(Boolean))return false;RC.st=RC.st.map((v,j)=>j<i?'pre':'');RC.wr=RC.wr.map(()=>0);RC.base=i;RC.start=i;RC.cur=null;RC.tokens=[];try{RC.rec&&RC.rec.abort()}catch(e){}if(!quiet)rcPaint();return true}
+RC={pn,exp,st:Array(exp.length).fill(''),wr:Array(exp.length).fill(0),start:0,base:0,ptr:0,on:false,heard:'',done:false,t0:Date.now(),eng,lastFinal:0,alerted:{}};if(pn===502)rcFrom(exp.findIndex(e=>e.k==='46:1'),true);render(true);rcListen()}
+function rcFrom(i,quiet){if(!RC||RC.done||i<0||RC.st.some((v,j)=>v&&v!=='pre')||RC.wr.some(Boolean))return false;RC.st=RC.st.map((v,j)=>j<i?'pre':'');RC.wr=RC.wr.map(()=>0);RC.alerted={};RC.base=i;RC.start=i;RC.cur=null;RC.tokens=[];try{RC.rec&&RC.rec.abort()}catch(e){}if(!quiet)rcPaint();return true}
 function rcListen(){if(!RC||RC.done)return;const r=new SR();r.lang='ar-SA';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;RC.rec=r;RC.on=true;RC.tokens=[];
 r.onresult=e=>{let all='',fin=true;for(let i=0;i<e.results.length;i++){all+=' '+e.results[i][0].transcript;if(!e.results[i].isFinal)fin=false}RC.heard=all.trim();RC.raw=RC.heard.split(/\s+/).filter(x=>AR_N(x));RC.tokens=RC.raw.map(AR_N);rcAlign(false)};
 r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){RC.on=false;qSetMsg('لازم تسمح للموقع يستخدم المايكروفون (من إعدادات Chrome)')}else if(e.error==='network'){RC.on=false;qSetMsg('التسميع يحتاج إنترنت')}};
@@ -597,7 +597,7 @@ if(p+1<E.length&&!wr[p]&&!wr[p+1]&&okSim(t,w+E[p+1].n)){good();good();i++;contin
 if((E[p].first||p===RC.start)&&OPENERS.has(t)){i++;continue}
 let back=false;for(let k=1;k<=10&&p-k>=RC.start;k++){if(okSim(t,E[p-k].n)){back=true;break}}if(back){i++;continue}// يعيد من أول الآية عشان يصحح
 if(i+1>=T.length&&!commit)break;// آخر كلمة للحين ما تأكدت
-if(!wr[p]){wr[p]=1;newErr=true}i++}
+if(!wr[p]){wr[p]=1;if(!RC.alerted[p]){RC.alerted[p]=1;newErr=true}}i++}
 skipHelp();if(hErr||newErr)RC.lastKind=hErr?'h':'w';RC.cur={st,p,wr};if(commit){RC.st=st;RC.wr=wr;RC.base=p;RC.tokens=[]}
 if(newErr){try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}}
 rcPaint(st,p,wr);if(p>=E.length&&!RC.done){RC.st=st;RC.wr=wr;RC.base=p;rcFinish()}}
