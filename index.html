@@ -619,12 +619,12 @@ const ctx=new (window.AudioContext||window.webkitAudioContext)({sampleRate:16000
 const st={buf:[],len:0,pre:[],speaking:false,sil:0,floor:.004,lastInt:0};
 const cat=(arr,len)=>{const o=new Float32Array(len);let k=0;for(const a of arr){o.set(a,k);k+=a.length}return o};
 const rs=a=>{if(SRt===16000)return a;const r=SRt/16000,n=Math.floor(a.length/r),o=new Float32Array(n);for(let i=0;i<n;i++)o[i]=a[Math.floor(i*r)];return o};
-const flush=()=>{if(st.len)laSend(rs(cat(st.buf,st.len)),false);st.buf=[];st.len=0;st.speaking=false;st.sil=0};
+const flush=()=>{if(st.len&&(st.loudT||0)>=.45){const a=cat(st.buf,st.len),cut=Math.max(0,a.length-Math.floor(Math.max(0,st.sil-.3)*SRt));laSend(rs(a.subarray(0,cut).slice()),false)}st.buf=[];st.len=0;st.speaking=false;st.sil=0;st.loudT=0};
 pr.onaudioprocess=e=>{if(!RC||!RC.on)return;const d=new Float32Array(e.inputBuffer.getChannelData(0));let s=0;for(let i=0;i<d.length;i++)s+=d[i]*d[i];const rms=Math.sqrt(s/d.length),dt=d.length/SRt;
-const loud=rms>Math.max(.012,st.floor*3);if(!st.speaking)st.floor=st.floor*.95+Math.min(rms,.05)*.05;
+const loud=rms>Math.max(.015,st.floor*3.5);if(loud&&st.speaking)st.loudT=(st.loudT||0)+dt;if(!st.speaking)st.floor=st.floor*.95+Math.min(rms,.05)*.05;
 if(loud){if(!st.speaking){st.speaking=true;st.buf=st.pre.slice();st.len=st.buf.reduce((a,x)=>a+x.length,0)}st.sil=0}
 if(st.speaking){st.buf.push(d);st.len+=d.length;if(!loud)st.sil+=dt;const secs=st.len/SRt;
-if(st.sil>.6||secs>9){flush();return}}
+if(st.sil>.85||secs>10){flush();return}}
 else{st.pre.push(d);if(st.pre.length>3)st.pre.shift()}};
 src.connect(pr);pr.connect(ctx.destination);RC.mic={stream,ctx,pr,flush};RC.on=true;rcPaint();rcBar()}
 function lStop(final){const M=RC&&RC.mic;if(!M)return;try{M.flush()}catch(e){}try{M.pr.disconnect();M.stream.getTracks().forEach(t=>t.stop());M.ctx.close()}catch(e){}RC.mic=null}
@@ -640,17 +640,24 @@ r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){RC.on
 r.onend=()=>{if(!RC||RC.rec!==r)return;rcAlign(true);if(RC.on&&!RC.done)setTimeout(()=>{if(RC&&RC.on&&RC.rec===r)rcListen()},150);else rcBar()};
 try{r.start()}catch(e){}rcBar()}
 function rcAlign(commit){const E=RC.exp,st=RC.st.slice(),wr=RC.wr.slice(),T=RC.tokens||[],R=RC.raw||[];let hErr=false;let p=RC.base,i=0,newErr=false;
+if(RC.eng==='local'&&T.length){const lo=Math.max(RC.start,p-12),hi=Math.min(E.length,p+10);let anc=false;for(const t of T){if(t.length<3&&T.length>1)continue;for(let q=lo;q<hi;q++)if(okSim(t,E[q].n)){anc=true;break}if(anc)break}
+if(!anc&&!OPENERS.has(T[0])){RC.tokens=[];RC.raw=[];RC.noise=(RC.noise||0)+1;rcPaint();return}}// كلام ما له علاقة بمكان القراءة = غالباً ضجة، نتجاهله
 const skipHelp=()=>{while(p<E.length&&st[p]==='help')p++};
 while(i<T.length){skipHelp();if(p>=E.length)break;const t=T[i],w=E[p].n,good=()=>{st[p]=wr[p]?'fix':'ok';p++};
-if(okSim(t,w)){if(hConflict(E[p].raw,R[i],commit&&i===T.length-1)){if(i+1>=T.length&&!commit)break;if(!wr[p]){wr[p]=1;newErr=true}hErr=true;i++;continue}good();i++;continue}
+if(okSim(t,w)){if(t===w&&hConflict(E[p].raw,R[i],i===T.length-1||i===0)){if(i+1>=T.length&&!commit)break;if(!wr[p]){wr[p]=1;newErr=true}hErr=true;i++;continue}good();i++;continue}
 if(i+1<T.length&&okSim(t+T[i+1],w)){good();i+=2;continue}
 if(p+1<E.length&&!wr[p]&&!wr[p+1]&&okSim(t,w+E[p+1].n)){good();good();i++;continue}
 if((E[p].first||p===RC.start)&&OPENERS.has(t)){i++;continue}
 let back=false;for(let k=1;k<=10&&p-k>=RC.start;k++){if(okSim(t,E[p-k].n)){back=true;break}}if(back){i++;continue}// يعيد من أول الآية عشان يصحح
 if(i+1>=T.length&&!commit)break;// آخر كلمة للحين ما تأكدت
+if(RC.eng==='local'){const edge=i===0||i===T.length-1;
+if(edge&&t.length>=2&&(w.startsWith(t)||w.endsWith(t))){i++;continue}// كلمة مقطوعة عند السكتة
+if(edge&&i+1<T.length&&p+1<E.length&&okSim(T[i+1],E[p+1].n)&&sim(t,w)>=.4){good();i++;continue}
+if(w.length<=2&&p+1<E.length&&okSim(t,E[p+1].n)){good();continue}// حرف قصير ما لقطه النظام
+if(i===T.length-1&&sim(t,w)<.34&&T.length>1){i++;continue}}// آخر الكلام غير مفهوم
 if(!wr[p]){wr[p]=1;newErr=true}i++}
 skipHelp();if(hErr||newErr)RC.lastKind=hErr?'h':'w';RC.cur={st,p,wr};if(commit){RC.st=st;RC.wr=wr;RC.base=p;RC.tokens=[]}
-if(newErr){try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}chime('late')}
+if(newErr){try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}}
 rcPaint(st,p,wr);if(p>=E.length&&!RC.done){RC.st=st;RC.wr=wr;RC.base=p;rcFinish()}}
 function rcPaint(st,p,wr){st=st||RC.st;wr=wr||RC.wr;if(p==null)p=RC.cur?RC.cur.p:RC.base;const pg=document.getElementById('mpage');if(!pg||!RC||RC.pn!==qPage)return;
 const wait=!RC.done&&p<RC.exp.length&&wr[p]&&!st[p];
