@@ -497,7 +497,7 @@ function tickSnd(){try{actx=actx||new (window.AudioContext||window.webkitAudioCo
 let QD=null,qLoading=false,qErr=false,qJuz=30,qPage=null,qPlay=null,qAud=null,qNext=null,qRepN=0,qMsg='',qFallback=false,qSwipe=null;
 const QOPT={rec:'ar.husary',rep:1};try{Object.assign(QOPT,JSON.parse(localStorage.getItem('salah-qo')||'{}'))}catch(e){}
 const qoSave=()=>{try{localStorage.setItem('salah-qo',JSON.stringify(QOPT))}catch(e){}};
-const RECS={'ar.husary':'الحصري','ar.alafasy':'العفاسي'};
+const RECS={'ar.husary':'الحصري','ar.minshawi':'المنشاوي'};if(!RECS[QOPT.rec])QOPT.rec='ar.husary';
 const JUZ={26:[502,521,'الأحقاف',[46,1]],27:[522,541,'الذاريات',[51,31]],28:[542,561,'قد سمع',[58,1]],29:[562,581,'تبارك',[67,1]],30:[582,604,'عمّ',[78,1]]};
 const FONT_BASE='https://cdn.jsdelivr.net/npm/quran-qcf4@1.1.0/fonts-woff2/';
 const QM={},QFIRST={};// QM[sura]={n,name,t,g,c} · QFIRST['s:a']=page
