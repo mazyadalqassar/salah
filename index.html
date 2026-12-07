@@ -286,6 +286,16 @@ body{background:radial-gradient(120% 70% at 85% -10%,color-mix(in srgb,var(--k) 
 .gi.lock{opacity:.55}
 .gi:not(.own):not(.lock) small{color:#b8860b}
 .gsw{display:block;width:34px;height:34px;border-radius:50%;border:2px solid var(--line)}
+
+.gi.ach{border-style:dashed;border-color:#d9a520}
+.gi.ach i{filter:grayscale(.75);opacity:.6}
+.gi.ach small{color:var(--soft);font-size:11px}
+.gp{display:block;width:80%;height:6px;margin:4px auto 2px;border-radius:99px;background:var(--line);overflow:hidden}
+.gp i{display:block;height:100%;background:#d9a520;font-size:0}
+.frb{background:rgb(255 255 255 / .86);color:#1d2433;border-radius:99px;padding:5px 12px;font-size:15px;font-weight:800}
+.gpick{position:absolute;bottom:12px;inset-inline:50% auto;transform:translateX(50%);min-height:52px;padding:0 22px;border-radius:99px;border:0;background:#e8402a;color:#fff;font-weight:800;font-size:18px;box-shadow:0 8px 20px -8px #7a1a08;animation:gbob 1.6s ease-in-out infinite}
+@keyframes gbob{50%{transform:translateX(50%) translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.gpick{animation:none}}
 </style>
 </head>
 <body>
@@ -424,51 +434,92 @@ call({action:'audio',name:'card-'+String(i+1).padStart(2,'0')}).then(j=>{cardBus
 const G_STAGES=[0,3,10,25,50,90,150,250],G_NAMES=['بذرة','نبتة','شتلة','شجيرة','شجرة صغيرة','شجرة','شجرة كبيرة','شجرة عملاقة'];
 const G_PETS=[['cat','قطوة','🐱'],['rabbit','أرنب','🐰'],['chick','كتكوت','🐥']];
 const G_COLS={cat:[['def','برتقالي','#e29a4a'],['gray','رمادي','#9aa1ab'],['white','أبيض','#f7f4ee'],['black','أسود','#2b2b33']],rabbit:[['def','أبيض','#f3efe8'],['gray','رمادي','#a9a39b'],['white','بني','#c98f5a'],['black','غامق','#3a3536']],chick:[['def','أصفر','#ffd84a'],['gray','كريمي','#f7f1e0'],['white','برتقالي','#ffb45e'],['black','بني','#7a5a3c']]};
-const G_COL_COST=40;
-const G_ACC=[['head','kufi','قحفية','🕌',60],['head','cap','كاب','🧢',50],['head','straw','قبعة خوص','👒',70],['head','bow','فيونكة','🎀',50],['head','flowers','طوق ورد','🌸',80],['head','crown','تاج','👑',200],['face','glasses','نظارة','👓',60],['face','sun','نظارة شمسية','🕶️',80],['neck','collar','طوق وجرس','🔔',40],['neck','scarf','وشاح','🧣',60],['neck','bowtie','بابيون','🎗️',50],['neck','medal','ميدالية','🏅',120],['back','bag','شنطة ظهر','🎒',90],['back','cape','عباية بطل','🦸',150]];
-const G_ITEMS=[['mushrooms','فطر','🍄',40],['path','ممر حجر','🪨',50],['flowerbed','ورود','🌷',60],['fence','سور خشب','🪵',100],['bench','كرسي','🪑',100],['lantern','فانوس','🏮',120],['butterflies','فراشات','🦋',120],['birdhouse','بيت عصافير','🐦',130],['pond','بركة سمك','🐟',180],['swing','مرجيحة','🎠',200]];
+/* الحديقة لها عملتها: «ثمار» تطلع من الشجرة. النقاط ما تنصرف هنا أبد — تبقى للجوائز الحقيقية */
+const FR_START='2026-12-07';
+const EZ=kid=>kid==='reem'; // ريم أصغر: كل شي أسهل وأكثر
+const FR=kid=>EZ(kid)?{on:2,late:1,adk:2,sur:10,gift:20}:{on:1,late:0,adk:1,sur:5,gift:10};
+const G_COL_COST=5;
+/* [المكان، المفتاح، الاسم، الأيقونة، السعر بالثمار — أو 'A' = ما ينشرى، ينفتح بإنجاز] */
+const G_ACC=[['head','cap','كاب','🧢',8],['head','bow','فيونكة','🎀',8],['head','straw','قبعة خوص','👒',12],['head','flowers','طوق ورد','🌸',12],['head','kufi','قحفية','🕌','A'],['head','crown','تاج','👑','A'],['face','glasses','نظارة','👓',10],['face','sun','نظارة شمسية','🕶️',12],['neck','collar','طوق وجرس','🔔',6],['neck','bowtie','بابيون','🎗️',8],['neck','scarf','وشاح','🧣',10],['neck','medal','ميدالية','🏅','A'],['back','bag','شنطة ظهر','🎒',15],['back','cape','عباية بطل','🦸','A']];
+const G_ITEMS=[['mushrooms','فطر','🍄',5],['flowerbed','ورود','🌷',8],['path','ممر حجر','🪨',8],['fence','سور خشب','🪵',15],['bench','كرسي','🪑',15],['butterflies','فراشات','🦋',20],['birdhouse','بيت عصافير','🐦',20],['pond','بركة سمك','🐟',30],['swing','مرجيحة','🎠',35],['lantern','فانوس','🏮','A']];
 const G_SLOT={head:'على الراس',face:'على الويه',neck:'على الرقبة',back:'على الظهر'};
-const gdn=kid=>{const g=kget(kid,'gdn');return{pet:g.pet||'cat',col:g.col||'def',own:g.own||{},eq:g.eq||{},on:g.on||{}}};
+/* إحصائيات الإنجازات من كل السجل */
+function achStats(kid){const days=new Set();for(const id in data){const r=data[id];if(r&&r.kid===kid&&r.day)days.add(r.day)}
+const s={fajrWk:0,onWk:0,streak:0,adkFull:0,adkAny:0,surs:0,amma:0};const today=prayerDay(Date.now()),weeks=new Set([...days].map(weekStart));
+for(const ws of weeks){const w=weekStats(kid,ws);s.fajrWk=Math.max(s.fajrWk,w.fajr);s.onWk=Math.max(s.onWk,w.on)}
+const sorted=[...days].sort();let run=0,prev=null;for(const d of sorted){const r=rec(kid,d),all=PR.every(p=>r[p.k]==='on'||r[p.k]==='late');if(all){run=prev&&shift(prev,1)===d?run+1:1;prev=d;s.streak=Math.max(s.streak,run)}else if(d!==today){run=0;prev=null}}
+const ad=kget(kid,'adk').d||{};for(const d in ad){const v=String(ad[d]);if(v.includes('m')&&v.includes('e'))s.adkFull++;if(v)s.adkAny++}
+const D=hzDone(kid);s.surs=Object.keys(D).length;for(let n=78;n<=114;n++)if(D[n])s.amma++;return s}
+const ACH={
+kufi:{f:s=>s.fajrWk,g:k=>EZ(k)?3:7,t:k=>EZ(k)?'الفجر في وقته ٣ أيام بأسبوع واحد':'أسبوع كامل الفجر في وقته',u:'يوم'},
+lantern:{f:s=>EZ(s.k)?s.adkAny:s.adkFull,g:k=>EZ(k)?3:7,t:k=>EZ(k)?'تقول الأذكار ٣ أيام':'أذكار الصباح والمساء ٧ أيام',u:'يوم'},
+cape:{f:s=>s.onWk,g:k=>EZ(k)?20:35,t:k=>EZ(k)?'٢٠ صلاة في وقتها بأسبوع واحد':'أسبوع كامل، الـ٣٥ صلاة في وقتها',u:'صلاة'},
+medal:{f:s=>s.streak,g:k=>EZ(k)?7:30,t:k=>EZ(k)?'٧ أيام ورا بعض ما فاتتك ولا صلاة':'٣٠ يوم ورا بعض ما فاتتك ولا صلاة',u:'يوم'},
+crown:{f:s=>EZ(s.k)?s.surs:s.amma,g:k=>EZ(k)?5:37,t:k=>EZ(k)?'تحفظين ٥ سور':'تحفظ جزء عمّ كامل',u:'سورة'}};
+let achCache={};
+function achOf(kid){const key=kid+'|'+Object.keys(data).length+'|'+JSON.stringify(kget(kid,'adk'))+'|'+Object.keys(hzDone(kid)).length;if(achCache[kid]&&achCache[kid].key===key)return achCache[kid].v;
+const s=achStats(kid);s.k=kid;const v={};for(const a in ACH){const val=ACH[a].f(s),goal=ACH[a].g(kid);v[a]={val:Math.min(val,goal),goal,ok:val>=goal}}achCache[kid]={key,v};return v}
+const gdn=kid=>{const g=kget(kid,'gdn'),own=g.own||{};return{v:2,pet:g.pet||'cat',col:g.col||'def',own,free:g.free||(g.v?{}:{...own}),eq:g.eq||{},on:g.on||{},pk:g.pk||0,seen:g.seen||{}}};
 const gCost=k=>{if(k.startsWith('col:'))return G_COL_COST;const a=G_ACC.find(x=>x[1]===k);if(a)return a[4];const i=G_ITEMS.find(x=>x[0]===k);return i?i[3]:0};
-const gSpent=kid=>Object.keys(kget(kid,'gdn').own||{}).reduce((a,k)=>a+gCost(k),0);
+const gSpent=kid=>0; // النقاط ما تنصرف على الحديقة
+function frEarned(kid){const F=FR(kid);let t=F.gift;for(const id in data){const r=data[id];if(r&&r.kid===kid&&r.day>=FR_START)for(const p of PR)t+=r[p.k]==='on'?F.on:r[p.k]==='late'?F.late:0}
+const ad=kget(kid,'adk').d||{};for(const d in ad)if(d>=FR_START)t+=String(ad[d]).length*F.adk;
+const D=hzDone(kid);for(const n in D)if(D[n].p&&(D[n].d||'')>=FR_START)t+=F.sur;return t}
+const frSpent=kid=>{const g=gdn(kid);return Object.keys(g.own).filter(k=>!g.free[k]).reduce((a,k)=>a+(+gCost(k)||0),0)};
+const frBal=kid=>gdn(kid).pk-frSpent(kid);
+const frTree=kid=>Math.max(0,frEarned(kid)-gdn(kid).pk);
+const isOwn=(g,k,kid)=>g.own[k]||(gCost(k)==='A'&&achOf(kid)[k]&&achOf(kid)[k].ok);
 const extraPts=kid=>hifzPts(kid)+adkPts(kid);
 function gOnTime(kid){let n=0;for(const id in data){const r=data[id];if(r&&r.kid===kid)for(const p of PR)if(r[p.k]==='on')n++}return n}
-function gState(kid){const now=Date.now(),today=prayerDay(now),n=gOnTime(kid);let stage=0;while(stage+1<G_STAGES.length&&n>=G_STAGES[stage+1])stage++;
+function gState(kid){const now=Date.now(),today=prayerDay(now),n=gOnTime(kid),ST=EZ(kid)?G_STAGES.map(x=>Math.ceil(x/2)):G_STAGES;let stage=0;while(stage+1<ST.length&&n>=ST[stage+1])stage++;
 let due=0,got=0;for(let i=0;i<3;i++){const d=shift(today,-i),w=windows(d),r=rec(kid,d);for(const p of PR)if(w[p.k][0]<=now){due++;got+=r[p.k]==='on'?1:r[p.k]==='late'?.6:0}}
 const health=due?Math.max(.15,Math.min(1,got/due*1.15)):1,t=times(today),g=gdn(kid);
 const phase=now<t.fajr||now>t.maghrib+25*6e4?'night':now<t.sunrise+40*6e4?'dawn':now>t.maghrib-45*6e4?'sunset':'day';
-const wk=weekStats(kid,weekStart(today));
-return{kid,color:KIDS[kid].c,n,stage,health,next:G_STAGES[stage+1]||null,fruits:PR.filter(p=>rec(kid,today)[p.k]==='on').length,flowers:Math.min(14,wk.beh||0),lanterns:Object.keys(hzDone(kid)).length,phase,sunFrac:(now-t.sunrise)/(t.maghrib-t.sunrise),pet:g.pet,col:g.col,eq:g.eq,items:g.on}}
+const wk=weekStats(kid,weekStart(today)),eq={},on={};for(const s in g.eq)if(isOwn(g,g.eq[s],kid))eq[s]=g.eq[s];for(const k in g.on)if(isOwn(g,k,kid))on[k]=1;
+const tree=frTree(kid);
+return{kid,color:KIDS[kid].c,n,stage,health,lo:ST[stage],next:ST[stage+1]||null,tree,fruits:Math.min(8,tree),flowers:Math.min(14,wk.beh||0),lanterns:Object.keys(hzDone(kid)).length,phase,sunFrac:(now-t.sunrise)/(t.maghrib-t.sunrise),pet:g.pet,col:g.col,eq,items:on}}
 let gTab='pet',gAsk=null,gReady=!!window.garden3d,gFail=false,gSig='';
 addEventListener('garden3d-ready',()=>{gReady=true;if(typeof sec!=='undefined'&&sec==='garden')gMount()});
 function gMount(){const box=document.getElementById('g3box');if(!box||!KIDS[view])return;const G=window.garden3d;if(!G){if(gFail)box.innerHTML='<p class="g3msg">ما قدرنا نحمّل الحديقة — تأكد من الإنترنت وافتح الصفحة مرة ثانية</p>';return}
 const st=gState(view);let seen={};try{seen=JSON.parse(localStorage.getItem('salah-gseen')||'{}')}catch(e){}st.water=owner===view&&seen[view]!=null&&st.n>seen[view];seen[view]=st.n;try{localStorage.setItem('salah-gseen',JSON.stringify(seen))}catch(e){}
 const sig=JSON.stringify([st.kid,st.stage,Math.round(st.health*10),st.fruits,st.flowers,st.lanterns,st.phase,st.pet,st.col,st.eq,st.items]);
 let ok=true;if(sig!==gSig||st.water){ok=G.set(st);gSig=sig}if(!ok||!G.el){box.innerHTML='<p class="g3msg">جهازك ما يدعم الرسم الثلاثي الأبعاد</p>';return}
-const m=box.querySelector('.g3msg');if(m)m.remove();if(G.el.parentNode!==box)box.prepend(G.el);G.start()}
-function gardenSec(id){const st=gState(id),g=gdn(id),bal=balance(id),mine=owner===id,pal=G_COLS[g.pet];
-const item=(key,name,ic,cost,active,sub)=>{const own=!cost||g.own[key],can=bal>=cost;return `<button class="gi ${active?'on':''} ${own?'own':can?'':'lock'}" data-gi="${key}"><i>${ic}</i><b>${name}</b><small>${gAsk===key?'اضغط مرة ثانية للشراء':own?(active?'✓ '+(sub||'لابسها'):'عندك · اضغط'):cost+' نقطة'}</small></button>`};
+const m=box.querySelector('.g3msg');if(m)m.remove();if(G.el.parentNode!==box)box.prepend(G.el);G.start();gNewAch()}
+/* احتفال لما ينفتح وسام جديد */
+function gNewAch(){const id=view;if(owner!==id)return;const g=gdn(id),A=achOf(id),nw=Object.keys(A).filter(k=>A[k].ok&&!g.seen[k]);if(!nw.length)return;
+const G2=JSON.parse(JSON.stringify(g));nw.forEach(k=>G2.seen[k]=1);kput(id,'gdn',G2);const it=[...G_ACC.map(a=>[a[1],a[2],a[3]]),...G_ITEMS.map(a=>[a[0],a[1],a[2]])].find(x=>x[0]===nw[0]);
+setTimeout(()=>{lastTap=[innerWidth/2,innerHeight/3];burst('big');chime('win');sheetIn.innerHTML=`<div style="text-align:center"><div style="font-size:72px;line-height:1.1">${it[2]}</div><h2>انفتح لك وسام «${it[1]}»!</h2><p>لأنك ${ACH[nw[0]].t(id)} — ما شاء الله عليك</p><button class="btn" onclick="closeSheet();gTab='acc';location.hash=secHref(view,'garden');render(true)" style="min-height:54px;font-size:18px;width:100%;margin-top:10px">${EZ(id)?'يلا البسيه':'يلا ألبسه'}</button></div>`;sheet.classList.add('open')},900)}
+function gardenSec(id){const st=gState(id),g=gdn(id),bal=frBal(id),mine=owner===id,pal=G_COLS[g.pet],A=achOf(id);
+const item=(key,name,ic,cost,active,sub)=>{const ach=cost==='A',own=!cost||isOwn(g,key,id),can=!ach&&bal>=cost,a=A[key];
+const lbl=own?(active?'✓ '+(sub||'لابسها'):'عندك · اضغط'):ach?`🔒 ${ACH[key].t(id)}<br><span class="gp"><i style="width:${Math.round(a.val/a.goal*100)}%"></i></span>${arNum(a.val)} من ${arNum(a.goal)}`:gAsk===key?'اضغط مرة ثانية للشراء':'🍎 '+arNum(cost);
+return `<button class="gi ${active?'on':''} ${own?'own':ach?'ach':can?'':'lock'}" data-gi="${key}"><i>${ic}</i><b>${name}</b><small>${lbl}</small></button>`};
+const accs=s=>G_ACC.filter(a=>a[0]===s).map(a=>item(a[1],a[2],a[3],a[4],st.eq[s]===a[1])).join('');
 const body=gTab==='pet'?`<div class="gsub">اختار رفيقك</div><div class="ggrid">${G_PETS.map(([k,n,ic])=>`<button class="gi own ${g.pet===k?'on':''}" data-gpet="${k}"><i>${ic}</i><b>${n}</b><small>${g.pet===k?'✓ رفيقي':'مجاناً'}</small></button>`).join('')}</div><div class="gsub">لونه</div><div class="ggrid">${pal.map(([k,n,c])=>item(k==='def'?'col:def':'col:'+g.pet+':'+k,n,`<span class="gsw" style="background:${c}"></span>`,k==='def'?0:G_COL_COST,g.col===k,'لونه الحين')).join('')}</div>`
-:gTab==='acc'?Object.keys(G_SLOT).map(s=>`<div class="gsub">${G_SLOT[s]}</div><div class="ggrid">${G_ACC.filter(a=>a[0]===s).map(a=>item(a[1],a[2],a[3],a[4],g.eq[s]===a[1])).join('')}</div>`).join('')
-:`<div class="gsub">زيّن حديقتك</div><div class="ggrid">${G_ITEMS.map(a=>item(a[0],a[1],a[2],a[3],!!g.on[a[0]],'في الحديقة')).join('')}</div>`;
+:gTab==='acc'?`<div class="gsub">🏆 أوسمة — ما تنشرى، تنفتح بالإنجاز</div><div class="ggrid">${G_ACC.filter(a=>a[4]==='A').map(a=>item(a[1],a[2],a[3],'A',st.eq[a[0]]===a[1])).join('')}</div>`+Object.keys(G_SLOT).map(s=>`<div class="gsub">${G_SLOT[s]}</div><div class="ggrid">${G_ACC.filter(a=>a[0]===s&&a[4]!=='A').map(a=>item(a[1],a[2],a[3],a[4],st.eq[s]===a[1])).join('')}</div>`).join('')
+:`<div class="gsub">زيّن حديقتك</div><div class="ggrid">${G_ITEMS.map(a=>item(a[0],a[1],a[2],a[3],!!st.items[a[0]],'في الحديقة')).join('')}</div>`;
+const F=FR(id);
 return `${secHead(id,'حديقتي')}
-<div class="g3box anim" id="g3box"><p class="g3msg">جاري تجهيز الحديقة…</p><div class="g3hud"><b>${G_NAMES[st.stage]}</b><span>${st.fruits?'🍎'.repeat(st.fruits):''}</span></div></div>
-<div class="grid gprog anim"><b>${st.next?`باقي ${arNum(st.next-st.n)} صلاة في وقتها وتكبر شجرتك وتصير «${G_NAMES[st.stage+1]}»`:'ما شاء الله! شجرتك وصلت أكبر حجم 🌳'}</b><div class="bar"><i style="width:${st.next?Math.round((st.n-G_STAGES[st.stage])/(st.next-G_STAGES[st.stage])*100):100}%"></i></div><small>${st.health>.85?'شجرتك خضرا ومرتاحة — استمر على صلاتك في وقتها':st.health>.5?'أوراق شجرتك بدت تصفرّ شوي — صلّ في الوقت وترجع خضرا':'شجرتك عطشانة! كل صلاة في وقتها تسقيها'} · كل صلاة في وقتها اليوم تطلع تفاحة · كل سورة تحفظها فانوس</small></div>
+<div class="g3box anim" id="g3box"><p class="g3msg">جاري تجهيز الحديقة…</p><div class="g3hud"><b>${G_NAMES[st.stage]}</b><span class="frb">🧺 ${arNum(bal)}</span></div>${st.tree&&mine?`<button class="gpick" data-gpick="1">🍎 اقطف ${arNum(st.tree)}</button>`:''}</div>
+<div class="grid gprog anim"><b>${st.next?`باقي ${arNum(st.next-st.n)} صلاة في وقتها وتكبر شجرتك وتصير «${G_NAMES[st.stage+1]}»`:'ما شاء الله! شجرتك وصلت أكبر حجم 🌳'}</b><div class="bar"><i style="width:${st.next?Math.round((st.n-st.lo)/(st.next-st.lo)*100):100}%"></i></div><small>${st.health>.85?'شجرتك خضرا ومرتاحة — استمر على صلاتك في وقتها':st.health>.5?'أوراق شجرتك بدت تصفرّ شوي — صلّ في الوقت وترجع خضرا':'شجرتك عطشانة! كل صلاة في وقتها تسقيها'}</small></div>
+<details class="rules anim"><summary>🍎 شلون أجمع الثمار؟</summary><ul><li>صلاة في وقتها: ${arNum(F.on)} ${F.on>1?'ثمرتين':'ثمرة'}</li>${F.late?`<li>صلاة بعد وقتها: ثمرة</li>`:''}<li>أذكار الصباح أو المساء: ${F.adk>1?'ثمرتين':'ثمرة'}</li><li>كل سورة تحفظها: ${arNum(F.sur)} ثمار</li><li>الثمار تطلع على شجرتك، اقطفها وحطها في سلّتك 🧺 واشترِ فيها للرفيق والحديقة</li><li>نقاطك ما تنقص أبد من الحديقة — هي للجوائز بس</li></ul></details>
 <div class="adtabs anim">${[['pet','الرفيق'],['acc','الإكسسوارات'],['gar','الحديقة']].map(([k,n])=>`<button class="${gTab===k?'sel':''}" data-gtab="${k}">${n}</button>`).join('')}</div>
-<p class="note" style="margin:0 0 8px">${mine?`رصيدك ${bal} نقطة — اللي تشتريه ينقص من نقاطك`:'الشراء والتغيير من جهاز '+KIDS[id].n}</p>
+<p class="note" style="margin:0 0 8px">${mine?`في سلّتك ${arNum(bal)} ثمرة 🍎`:'الشراء والتغيير من جهاز '+KIDS[id].n}</p>
 ${body}`}
-function gClick(key){const id=view;if(owner!==id)return;const G=JSON.parse(JSON.stringify(gdn(id)));let cost=0;
-if(key.startsWith('pet:')){G.pet=key.slice(4);G.col=G.own['col:'+G.pet+':'+G.col]?G.col:'def';gAsk=null}
-else{if(key==='col:def'){G.col='def';gAsk=null}else{cost=gCost(key);const own=G.own[key];
-if(!own){if(balance(id)<cost){gAsk=null;chime('late');return}if(gAsk!==key){gAsk=key;render(true);return}G.own[key]=1;gAsk=null;lastTap=[innerWidth/2,innerHeight/3];burst('big');chime('win')}
-if(key.startsWith('col:')){G.col=key.split(':')[2]}else{const a=G_ACC.find(x=>x[1]===key);if(a){if(own&&G.eq[a[0]]===key)delete G.eq[a[0]];else G.eq[a[0]]=key}else{if(own&&G.on[key])delete G.on[key];else G.on[key]=1}}}}
+function gPick(){const id=view;if(owner!==id)return;const n=frTree(id);if(!n)return;const G=JSON.parse(JSON.stringify(gdn(id)));G.pk=(G.pk||0)+n;kput(id,'gdn',G);
+try{window.garden3d&&window.garden3d.pick()}catch(e){}chime('win');const b=app.querySelector('[data-gpick]');if(b){b.textContent='🧺 +'+arNum(n);b.disabled=true}setTimeout(()=>render(true),1400)}
+function gClick(key){const id=view;if(owner!==id)return;const G=JSON.parse(JSON.stringify(gdn(id)));
+if(key.startsWith('pet:')){G.pet=key.slice(4);G.col=isOwn(G,'col:'+G.pet+':'+G.col,id)?G.col:'def';gAsk=null}
+else if(key==='col:def'){G.col='def';gAsk=null}
+else{const cost=gCost(key),own=isOwn(G,key,id);
+if(!own){if(cost==='A'){gAsk=null;chime('late');return}if(frBal(id)<cost){gAsk=null;chime('late');const s=app.querySelector('.note');return}if(gAsk!==key){gAsk=key;render(true);return}G.own[key]=1;gAsk=null;lastTap=[innerWidth/2,innerHeight/3];burst('big');chime('win')}
+if(key.startsWith('col:')){G.col=key.split(':')[2]}else{const a=G_ACC.find(x=>x[1]===key);if(a){if(own&&G.eq[a[0]]===key)delete G.eq[a[0]];else G.eq[a[0]]=key}else{if(own&&G.on[key])delete G.on[key];else G.on[key]=1}}}
 kput(id,'gdn',G);render(true);try{window.garden3d&&window.garden3d.focus(key.startsWith('pet:')||key.startsWith('col:')||G_ACC.some(x=>x[1]===key)?'pet':'all')}catch(e){}}
 
 /* ---------- ربط مع الصفحة ---------- */
 const TI_X={garden:`<svg viewBox="0 0 48 48" width="100%" height="100%"><rect x="21.5" y="26" width="5" height="16" rx="2" fill="#fff" opacity=".85"/><circle cx="24" cy="17" r="11" fill="#fff"/><circle cx="14" cy="23" r="7.5" fill="#fff"/><circle cx="34" cy="23" r="7.5" fill="#fff"/><circle cx="19" cy="15" r="2.4" style="fill:var(--tc)"/><circle cx="30" cy="21" r="2.4" style="fill:var(--tc)"/><circle cx="23" cy="24" r="2.4" style="fill:var(--tc)"/><path d="M8 43h32" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`,
 hifz:`<svg viewBox="0 0 48 48" width="100%" height="100%"><path d="M24 4l5.6 12 13 1.5-9.7 8.8 2.7 12.9L24 32.6l-11.6 6.6 2.7-12.9-9.7-8.8 13-1.5z" fill="#fff"/><path d="M24 17c-2.4-1.8-5.4-1.8-8-.9v10c2.6-.9 5.6-.9 8 .9 2.4-1.8 5.4-1.8 8-.9v-10c-2.6-.9-5.6-.9-8 .9z" style="fill:var(--tc)"/></svg>`};
 function hubExtra(id,tile){const D=hzDone(id),cnt=Object.keys(D).length,st=gState(id);
-return tile('garden','حديقتي',`${G_NAMES[st.stage]}${st.fruits?' · '+'🍎'.repeat(st.fruits):''}<br>${st.next?'باقي '+(st.next-st.n)+' صلاة وتكبر':'أكبر شجرة!'}`)+tile('hifz','حفظي',`${cnt?cnt+' سورة محفوظة':'خريطة حفظ القرآن'}<br>${hifzPts(id)?'+'+hifzPts(id)+' نقطة':'سمّع وخذ نقاط'}`)}
+return tile('garden','حديقتي',`${G_NAMES[st.stage]} · 🧺 ${frBal(id)}${st.tree?'<br>🍎 '+st.tree+' ثمرة تنتظرك تقطفها':''}<br>${st.next?'باقي '+(st.next-st.n)+' صلاة وتكبر':'أكبر شجرة!'}`)+tile('hifz','حفظي',`${cnt?cnt+' سورة محفوظة':'خريطة حفظ القرآن'}<br>${hifzPts(id)?'+'+hifzPts(id)+' نقطة':'سمّع وخذ نقاط'}`)}
 function parentsHifz(id){const D=hzDone(id),cnt=Object.keys(D).length,L=hzLast(id),td=prayerDay(Date.now()),m=adkDone(id,td,'m'),e=adkDone(id,td,'e');
 return `<p style="margin:0 0 8px;font-size:14px"><a href="#${id}/hifz" style="color:${KIDS[id].c};font-weight:800">الحفظ: ${cnt} سورة ‹</a>${L&&SUR[L.n]?` · آخر سورة: ${SUR[L.n][0]}${L.d?' ('+L.d.slice(5)+')':''}`:''} · أذكار اليوم: الصباح ${m?'✓':'—'} المساء ${e?'✓':'—'} · <a href="#${id}/garden" style="color:${KIDS[id].c};font-weight:800">حديقته ‹</a></p>`}
 function featClick(e,t){let x;
@@ -478,6 +529,7 @@ if(x=t('[data-card]')){cardPlay(+x.dataset.card);return true}
 if(x=t('[data-gtab]')){gTab=x.dataset.gtab;gAsk=null;render(true);return true}
 if(x=t('[data-gpet]')){gClick('pet:'+x.dataset.gpet);return true}
 if(x=t('[data-gi]')){gClick(x.dataset.gi);return true}
+if(x=t('[data-gpick]')){gPick();return true}
 if(x=t('[data-hz]')){const n=+x.dataset.hz;if(owner==='parents'){hzSheet(n);return true}
 if(n>=46){hzGo=n;location.hash=secHref(view,'quran')}else{hzMsg='سورة '+SUR[n][0]+' سمّعها عند بابا أو ماما وهم يعلّمون عليها ★';const m=document.getElementById('hzMsg');if(m){m.textContent=hzMsg;m.scrollIntoView({block:'center',behavior:'smooth'})}}return true}
 return false}
@@ -503,6 +555,9 @@ const sync=async()=>{await flush();await pull()};
 /* ---------- points & challenges ---------- */
 // عدّل الأرقام من هنا
 const POINTS={on:5,late:2,fajrBonus:3,fullDay:10};
+/* ريم أصغر: نقاطها اليومية ضعف، وتحدياتها أسهل */
+const PMUL=kid=>kid==='reem'?2:1;
+const CH_EASY={full:[20,'٢٠ صلاة في وقتها بالأسبوع'],fajr:[2,'الفجر في وقته يومين'],days:[1,'يوم واحد كامل في وقته'],all:[25,'٢٥ صلاة بالأسبوع'],beh:[10,'١٠ سلوكيات طيبة بالأسبوع'],sleep:[3,'النوم بدري ٣ ليالي'],perfect:[4,'٤ أيام فيها صلاة في وقتها وسلوك طيب']};
 const LEVELS=[[0,'مبتدئ'],[150,'مثابر'],[400,'نجم'],[800,'بطل'],[1500,'بطل خارق'],[2500,'أسطورة']];
 const CH=[
  {id:'full',t:'الأسبوع الذهبي',d:'كل الصلوات في وقتها ٧ أيام',goal:35,rw:100,v:w=>w.on,ic:'#f5b301'},
@@ -516,7 +571,7 @@ const dow=key=>{const[y,m,d]=key.split('-').map(Number);return new Date(Date.UTC
 const weekStart=key=>shift(key,-dow(key)); // الأسبوع يبدأ الأحد
 function dayPts(r){let s=0,n=0;for(const p of PR){const v=r[p.k];if(v==='on'){s+=POINTS.on+(p.k==='fajr'?POINTS.fajrBonus:0);n++}else if(v==='late')s+=POINTS.late}return s+(n===5?POINTS.fullDay:0)}
 function weekStats(kid,ws){const w={on:0,fajr:0,full:0,prayed:0,pts:0,beh:0,sleep:0,both:0};for(let i=0;i<7;i++){const dd=shift(ws,i),r=rec(kid,dd),bb=brec(kid,dd);w.beh+=bb.length;if(bb.includes('sleep'))w.sleep++;w.pts+=bPts(kid,dd);let n=0;for(const p of PR){if(r[p.k])w.prayed++;if(r[p.k]==='on'){w.on++;n++;if(p.k==='fajr')w.fajr++}}if(n===5)w.full++;if(n>0&&bb.length)w.both++;w.pts+=dayPts(r)}
-w.ch=CH.map(c=>({...c,val:Math.min(c.goal,c.v(w)),won:c.v(w)>=c.goal}));w.bonus=w.ch.filter(c=>c.won).reduce((a,c)=>a+c.rw,0);return w}
+w.pts*=PMUL(kid);w.ch=CH.map(c0=>{const e=PMUL(kid)>1&&CH_EASY[c0.id],c=e?{...c0,goal:e[0],d:e[1]}:c0;return{...c,val:Math.min(c.goal,c.v(w)),won:c.v(w)>=c.goal}});w.bonus=w.ch.filter(c=>c.won).reduce((a,c)=>a+c.rw,0);return w}
 function totalPts(kid){const weeks=new Set();for(const id in data){const r=data[id];if(r&&r.kid===kid&&r.day)weeks.add(weekStart(r.day))}for(const id in B){const r=B[id];if(r&&r.kid===kid&&r.day)weeks.add(weekStart(r.day))}let t=awardPts(kid)+extraPts(kid);for(const ws of weeks){const w=weekStats(kid,ws);t+=w.pts+w.bonus}return t}
 function level(t){let i=0;while(i+1<LEVELS.length&&t>=LEVELS[i+1][0])i++;const nx=LEVELS[i+1];return{name:LEVELS[i][1],next:nx,pct:nx?Math.round((t-LEVELS[i][0])/(nx[0]-LEVELS[i][0])*100):100}}
 const chIcon=c=>c.id==='fajr'?icon('fajr').replace('class="ic"','width="44" height="44"'):`<span style="width:30px;height:30px">${star(c.ic)}</span>`;
@@ -683,7 +738,7 @@ return `${secHead(id,'صلاة '+K.n)}
 <div class="sky">${skySvg(day,off?0:now)}${next?`<span class="nxt">${next.n} بعد ${dur(w[next.k][0]-now)}</span>`:''}</div>
 ${dayNav(day,'صليت '+done+' من 5')}
 <div class="${K.big?'big':''}">${cards}</div>
-<p class="note">في وقتها: ${POINTS.on} نقاط · الفجر في وقته: +${POINTS.fajrBonus} · بعد وقتها: ${POINTS.late} · يوم كامل: +${POINTS.fullDay}</p>`}
+<p class="note">في وقتها: ${POINTS.on*PMUL(view)} نقاط · الفجر في وقته: +${POINTS.fajrBonus*PMUL(view)} · بعد وقتها: ${POINTS.late*PMUL(view)} · يوم كامل: +${POINTS.fullDay*PMUL(view)}</p>`}
 
 function behSec(id){const K=KIDS[id],today=prayerDay(Date.now()),day=shift(today,-off),b=brec(id,day),P=owner==='parents';
 return `${secHead(id,P?'سلوك '+K.n:'سلوكياتي')}
@@ -700,7 +755,7 @@ ${wk.ch.map(c=>`<div class="ch anim ${c.won?'won':''}"><span class="ico">${chIco
 <div class="shop">${REWARDS.map(w=>{const bl=balance(id),pend=reqs(id).some(r=>(r.rw===w.id||r.t===w.t||(w.opts||[]).includes(r.t))&&r.st==='pending'),can=bl>=w.cost;
 return `<div class="rw2 anim"><span class="ico">${giftIcon(w.ic)}</span><span><span class="t">${w.t}</span><br><span class="c">${w.cost} نقطة</span></span>${pend?'<span class="tag pending">بالانتظار</span>':can?`<button class="btn" data-rw="${w.id}">أبيها!</button>`:`<span class="tag rejected">باقي ${w.cost-bl}</span>`}<span class="pb"><i style="width:${Math.min(100,Math.round(Math.max(0,bl)/w.cost*100))}%"></i></span></div>`}).join('')}</div>
 ${reqs(id).length?`<div class="grid" style="margin-top:10px"><h3 style="font-size:17px">طلباتي</h3>${reqs(id).slice(0,5).map(r=>`<div class="req"><span class="gr">${r.t} · ${r.cost} نقطة</span><span class="tag ${r.st}">${ST_AR[r.st]}</span></div>`).join('')}</div>`:''}
-<details class="rules"><summary>شلون أجمع النقاط؟</summary><ul><li>صلاة في وقتها: ${POINTS.on} نقاط</li><li>الفجر في وقته: ${POINTS.fajrBonus} نقاط زيادة</li><li>صلاة بعد وقتها: ${POINTS.late} نقطة</li><li>يوم كامل (٥ صلوات في وقتها): ${POINTS.fullDay} نقاط زيادة</li><li>السلوك الطيب: نقاط يعطيك إياها بابا وماما كل يوم</li><li>كل تحدي تخلّصه بالأسبوع له جائزته</li></ul></details>
+<details class="rules"><summary>شلون أجمع النقاط؟</summary><ul><li>صلاة في وقتها: ${POINTS.on*PMUL(view)} نقاط</li><li>الفجر في وقته: ${POINTS.fajrBonus*PMUL(view)} نقاط زيادة</li><li>صلاة بعد وقتها: ${POINTS.late*PMUL(view)} نقطة</li><li>يوم كامل (٥ صلوات في وقتها): ${POINTS.fullDay*PMUL(view)} نقاط زيادة</li><li>السلوك الطيب: نقاط يعطيك إياها بابا وماما كل يوم${PMUL(view)>1?' (ونقاطك ضعف لأنك بطلة صغيرة ⭐)':''}</li><li>كل تحدي تخلّصه بالأسبوع له جائزته</li></ul></details>
 <p style="text-align:center;margin:14px 0 0"><button class="btn ghost" data-refresh>تحديث النقاط ↻</button></p>
 <p class="note">الأسبوع يبدأ الأحد${loadNote?' · '+loadNote:online?' · بابا يشوف تقدمك ✓':''}</p>`}
 
@@ -941,7 +996,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 }
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
-<script type="module" src="garden.js?v=1"></script>
+<script type="module" src="garden.js?v=2"></script>
 <script type="module">
 /* 3D layer: floating gold stars, crescents and gems + 3D celebration bursts. Pure decoration — no data. */
 import * as THREE from 'three';

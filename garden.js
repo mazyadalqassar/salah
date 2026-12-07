@@ -168,8 +168,9 @@ function buildTree(st) {
   // أوراق مفصلة
   if (cards.length) { const lg = new THREE.PlaneGeometry(.2, .3); const im = new THREE.InstancedMesh(lg, M.leafCard, cards.length), c = new THREE.Color(); cards.forEach((k, i) => { tmpQ.setFromEuler(new THREE.Euler(r() * 6.28, r() * 6.28, r() * 6.28)); tmpM.compose(tmpV.set(k.x, k.y, k.z), tmpQ, tmpS.setScalar(k.s)); im.setMatrixAt(i, tmpM); c.copy(leafA).lerp(leafB, r()).lerp(leafC, r() * .4); im.setColorAt(i, c); }); im.castShadow = true; g.add(im); }
   // ثمار اليوم (كل صلاة في وقتها ثمرة)
+  G._fruits = [];
   const fruitMat = new THREE.MeshPhysicalMaterial({ color: 0xe8402a, roughness: .25, clearcoat: 1, clearcoatRoughness: .15, emissive: 0x7a1a08, emissiveIntensity: G.night ? .9 : .15 });
-  for (let i = 0; i < Math.min(st.fruits, 5) && blobs.length; i++) { const b = blobs[(i * 2 + 1) % blobs.length], a = 1.57 + (i - 2) * .55; const p = new THREE.Vector3(b.p.x + Math.cos(a) * b.rad * .8, b.p.y - b.rad * .62, b.p.z + Math.sin(a) * b.rad * .8 + .1); const f = new THREE.Group(); f.position.copy(p); const body = mesh(new THREE.SphereGeometry(.15, 18, 14), fruitMat); body.scale.y = .95; f.add(body, mesh(new THREE.CylinderGeometry(.008, .012, .12, 5), M.woodDark, 0, .15, 0)); const lf = mesh(new THREE.SphereGeometry(.05, 8, 6), std(0x4fae3e, .7), .04, .19, 0); lf.scale.set(1, .2, .6); f.add(lf); anim.push(t => { f.rotation.z = Math.sin(t * 1.3 + i) * .08; }); g.add(f); }
+  for (let i = 0; i < Math.min(st.fruits, 8) && blobs.length; i++) { const b = blobs[(i * 2 + 1) % blobs.length], a = 1.57 + (i - 2) * .55; const p = new THREE.Vector3(b.p.x + Math.cos(a) * b.rad * .8, b.p.y - b.rad * .62, b.p.z + Math.sin(a) * b.rad * .8 + .1); const f = new THREE.Group(); f.position.copy(p); const body = mesh(new THREE.SphereGeometry(.15, 18, 14), fruitMat); body.scale.y = .95; f.add(body, mesh(new THREE.CylinderGeometry(.008, .012, .12, 5), M.woodDark, 0, .15, 0)); const lf = mesh(new THREE.SphereGeometry(.05, 8, 6), std(0x4fae3e, .7), .04, .19, 0); lf.scale.set(1, .2, .6); f.add(lf); anim.push(t => { if (!f.userData.drop) f.rotation.z = Math.sin(t * 1.3 + i) * .08; }); G._fruits.push(f); g.add(f); }
   // أزهار
   const nb = Math.min(st.flowers, 14);
   for (let i = 0; i < nb && blobs.length; i++) { const b = blobs[i % blobs.length], a = r() * 6.283, e = r() * 1.2; const fl = flower(.09, 0xffe6f0, 0xffc83d); fl.position.set(b.p.x + Math.cos(a) * Math.cos(e) * b.rad * 1.04, b.p.y + Math.sin(e) * b.rad * 1.04, b.p.z + Math.sin(a) * Math.cos(e) * b.rad * 1.04); fl.lookAt(b.p.clone().multiplyScalar(-1).add(fl.position.clone().multiplyScalar(2))); g.add(fl); }
@@ -307,6 +308,12 @@ G.set = function (st) {
 G.start = function () { if (!built || running) return; running = true; tPrev = performance.now(); renderer.setAnimationLoop(frame); };
 G.stop = function () { running = false; if (renderer) renderer.setAnimationLoop(null); };
 G.water = function () { if (built) waterFx(); };
+G.pick = function () { // الثمار تطيح من الشجرة وتنط للسلة
+  if (!built || !G._fruits) return; const t0 = T;
+  G._fruits.forEach((f, i) => { const p0 = f.position.clone(), d = i * .12; f.userData.drop = 1;
+    const fn = t => { const e = t - t0 - d; if (e < 0) return; if (e > 1.6) { f.visible = false; return; } const k = Math.min(1, e / .7);
+      f.position.set(lerp(p0.x, 1.2, k), e < .7 ? p0.y - k * k * p0.y + Math.sin(k * Math.PI) * .6 : Math.abs(Math.sin((e - .7) * 7)) * .25 * (1.6 - e), lerp(p0.z, 1.4, k)); f.rotation.x += .15; };
+    anim.push(fn); }); G._fruits = []; };
 G.view = function (y, p, d, cy) { idleSpin = false; idleAt = 1e9; yaw = yawT = y; pitch = p; dist = d; G._cy = cy; };
 G.focus = function (what) { idleSpin = false; yawT = what === 'pet' ? .62 : what === 'tree' ? -.15 : .3; idleAt = T; };
 function frame(now) {
