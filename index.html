@@ -356,7 +356,9 @@ const HZ_HEAD={114:'جزء عمّ · ٣٠',77:'جزء تبارك · ٢٩',66:'ج
 const surPts=n=>Math.max(10,Math.min(150,Math.round(SUR[n][1]*1.5)));
 const hzDone=kid=>{const a=kget(kid,'hifz').s||{},b=kget(kid,'p_hifz').s||{},o={};for(const n in b)o[n]={d:b[n].d,p:b[n].p?1:0,by:'p'};for(const n in a)if(!o[n]||!o[n].p)o[n]={d:a[n].d,p:1,by:'r'};return o};
 const HZM=kid=>kid==='reem'?4:1; // ريم: نقاط الحفظ ×٤
-const hifzPts=kid=>{const o=hzDone(kid);let t=0;for(const n in o)if(o[n].p&&SUR[n])t+=surPts(+n)*HZM(kid);return t};
+const revPt=(n,kid)=>Math.max(1,Math.floor(surPts(+n)*HZM(kid)/2)); // المراجعة = نص نقاط الحفظ
+const revPts=kid=>{const r=kget(kid,'hifz').rv||{};let t=0;for(const n in r)if(SUR[n])t+=(r[n].c||0)*revPt(n,kid);return t};
+const hifzPts=kid=>{const o=hzDone(kid);let t=0;for(const n in o)if(o[n].p&&SUR[n])t+=surPts(+n)*HZM(kid);return t+revPts(kid)};
 /* ريم: الاستماع للقرآن بروحه يعطي نقاط وثمار — كل ٥ آيات = ٥ نقاط وثمرة، لين ٥٠ آية باليوم */
 const LST=kid=>kid==='reem',LST_CAP=50;
 const lstDay=(kid,d)=>(kget(kid,'qls').d||{})[d]||0;
@@ -368,11 +370,15 @@ function surPages(n){if(hzPages[n])return hzPages[n];if(!QD||!QFIRST[n+':1'])ret
 /* يُستدعى من rcFinish: يحسب السور/المقاطع اللي انسمعت كاملة في هالصفحة */
 function hifzCredit(){try{const kid=view;if(!KIDS[kid]||!RC)return'';const E=RC.exp,per={};
 E.forEach((e,i)=>{const s=+e.k.split(':')[0],o=per[s]||(per[s]={w:0,miss:0,bad:0});o.w++;const v=RC.st[i];if(v==='pre'||!v)o.miss++;if(RC.wr[i]||v==='help')o.bad++});
-const H=JSON.parse(JSON.stringify(kget(kid,'hifz')));H.s=H.s||{};H.seg=H.seg||{};const today=prayerDay(Date.now()),already=hzDone(kid);let html='',ch=false;
+const H=JSON.parse(JSON.stringify(kget(kid,'hifz')));H.s=H.s||{};H.seg=H.seg||{};H.rs=H.rs||{};H.rv=H.rv||{};const today=prayerDay(Date.now()),mon=today.slice(0,7),already=hzDone(kid);let html='',ch=false;
 for(const s in per){const o=per[s],n=+s;if(!QM[n]||o.miss||o.bad>Math.max(1,Math.floor(o.w*.06)))continue;
 if(!H.seg[n+'@'+RC.pn]){H.seg[n+'@'+RC.pn]=today;ch=true}
-const pgs=surPages(n);if(!pgs)continue;const got=pgs.filter(p=>H.seg[n+'@'+p]).length;
-if(got===pgs.length){if(!H.s[n]){H.s[n]={d:today};ch=true;if(!(already[n]&&already[n].p)){html+=`<div class="hzwin">🏅 مبروك! حفظت سورة ${QM[n].name}<b>+${surPts(n)*HZM(kid)} نقطة</b><small>انضافت لخريطة حفظك وبابا وماما يشوفونها</small></div>`;setTimeout(()=>{lastTap=[innerWidth/2,innerHeight/3];burst('big')},500)}}}
+const pgs=surPages(n);if(!pgs)continue;
+if(already[n]&&already[n].p){const R=(H.rs[n]&&H.rs[n].m===mon)?H.rs[n]:(H.rs[n]={m:mon,p:{}});if(!R.p[RC.pn]){R.p[RC.pn]=1;ch=true}
+if(pgs.every(p=>R.p[p])&&(H.rv[n]||{}).m!==mon){H.rv[n]={m:mon,c:((H.rv[n]||{}).c||0)+1};ch=true;html+=`<div class="hzwin">🔁 أحسنت! راجعت سورة ${QM[n].name}<b>+${revPt(n,kid)} نقطة</b><small>المراجعة تنحسب مرة وحدة بالشهر لكل سورة، وتنفتح لك من جديد الشهر الجاي</small></div>`;setTimeout(()=>{lastTap=[innerWidth/2,innerHeight/3];burst('big')},500)}
+else if(!pgs.every(p=>R.p[p])&&(H.rv[n]||{}).m!==mon)html+=`<div class="hzpart">راجعت ${arNum(pgs.filter(p=>R.p[p]).length)} من ${arNum(pgs.length)} صفحات من سورة ${QM[n].name} — كمّل الباقي وتاخذ نقاط المراجعة</div>`;continue}
+const got=pgs.filter(p=>H.seg[n+'@'+p]).length;
+if(got===pgs.length){if(!H.s[n]){H.s[n]={d:today};H.rv[n]={m:mon,c:(H.rv[n]||{}).c||0};ch=true;if(!(already[n]&&already[n].p)){html+=`<div class="hzwin">🏅 مبروك! حفظت سورة ${QM[n].name}<b>+${surPts(n)*HZM(kid)} نقطة</b><small>انضافت لخريطة حفظك وبابا وماما يشوفونها</small></div>`;setTimeout(()=>{lastTap=[innerWidth/2,innerHeight/3];burst('big')},500)}}}
 else html+=`<div class="hzpart">سمّعت ${arNum(got)} من ${arNum(pgs.length)} صفحات من سورة ${QM[n].name} — كمّل الباقي وتنحسب لك حافظها</div>`}
 if(ch)kput(kid,'hifz',H);return html}catch(e){return''}}
 let hzGo=null,hzMsg='';
@@ -386,8 +392,8 @@ return `${secHead(id,'خريطة حفظي')}
 <p class="note" id="hzMsg" style="margin-bottom:10px">${hzMsg||(P?'اضغطوا على أي سورة عشان تعلّمون إنها محفوظة أو تشيلون العلامة':'اضغط على السورة وسمّعها — إذا سمّعتها كاملة تصير نجمة ذهبية وتاخذ نقاطها')}</p>
 <div class="hzmap anim">${cells}</div>
 <p class="note">★ محفوظة · الدائرة الملونة: بديت فيها · السور من الأحقاف للناس تتسمّع من الموقع، والباقي يعلّم عليها بابا أو ماما</p>`}
-function hzSheet(n){const id=view,D=hzDone(id)[n],ph=(kget(id,'p_hifz').s||{})[n];
-sheetIn.innerHTML=`<h2 style="text-align:center">سورة ${SUR[n][0]}</h2><p style="text-align:center">${D?(D.by==='r'?'سمّعها '+KIDS[id].n+' كاملة في الموقع':'معلّمة من الوالدين')+(D.d?' · '+D.d:'')+(D.p?' · أخذ عليها '+surPts(n)*HZM(id)+' نقطة':' · بدون نقاط'):KIDS[id].n+' ما حفظها للحين'}</p>
+function hzSheet(n){const id=view,D=hzDone(id)[n],ph=(kget(id,'p_hifz').s||{})[n],rv=(kget(id,'hifz').rv||{})[n],mon=prayerDay(Date.now()).slice(0,7),rvTxt=D?(rv&&rv.m===mon?'🔁 المراجعة هالشهر انحسبت'+(rv.c?'':' (شهر الحفظ)')+' · تنفتح من جديد الشهر الجاي':'🔁 تقدر تراجعها الحين وتاخذ '+revPt(n,id)+' نقطة (نص نقاط الحفظ) · مرة بالشهر'):'';
+sheetIn.innerHTML=`<h2 style="text-align:center">سورة ${SUR[n][0]}</h2>${rvTxt?`<p style="text-align:center;margin:0 0 6px;color:var(--soft);font-weight:700">${rvTxt}</p>`:''}<p style="text-align:center">${D?(D.by==='r'?'سمّعها '+KIDS[id].n+' كاملة في الموقع':'معلّمة من الوالدين')+(D.d?' · '+D.d:'')+(D.p?' · أخذ عليها '+surPts(n)*HZM(id)+' نقطة':' · بدون نقاط'):KIDS[id].n+' ما حفظها للحين'}</p>
 <div style="display:grid;gap:10px;margin-top:12px"><button class="btn" data-hzset="p" style="min-height:54px;font-size:17px">حفظها الحين · +${surPts(n)*HZM(id)} نقطة</button><button class="btn ghost" data-hzset="o" style="min-height:54px;font-size:17px">حافظها من قبل · بدون نقاط</button>${ph||D?'<button class="btn no" data-hzset="x" style="min-height:54px;font-size:17px">شيل العلامة</button>':''}<button class="btn ghost" data-hzset="c" style="min-height:48px">إلغاء</button></div>`;
 sheetIn.dataset.hz=n;sheet.classList.add('open')}
 function hzSet(n,a){const id=view;if(a==='c')return;const PH=JSON.parse(JSON.stringify(kget(id,'p_hifz')));PH.s=PH.s||{};
