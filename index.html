@@ -5,9 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="صلاتي نور">
+<meta name="apple-mobile-web-app-title" content="واحة النور">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <meta name="theme-color" content="#f6efe2">
-<title>صلاتي نور</title>
+<title>واحة النور</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -679,7 +682,7 @@ const rec=(kid,day)=>data[kid+'_'+day]||{};
 const pts=v=>v==='on'?2:v==='late'?1:0;
 function weekStars(kid,today){let s=0,on=0;for(let i=0;i<7;i++){const r=rec(kid,shift(today,-i));for(const p of PR){s+=pts(r[p.k]);if(r[p.k]==='on')on++}}return{s,on}}
 
-function home(){return `<div class="top"><h1>صلاتي نور</h1></div>
+function home(){return `<div class="top"><h1>واحة النور</h1></div>
 <div class="sky">${skySvg(prayerDay(Date.now()),Date.now())}</div>
 <p style="margin:0;font-size:21px;font-weight:800">هذا الجهاز لمين؟</p>
 <p style="margin:0 0 8px;color:var(--soft);font-size:15px">بابا أو ماما يختارون مرة وحدة بالرقم السري، وبعدها الجهاز يفتح على صفحة صاحبه على طول.</p>
@@ -718,7 +721,7 @@ const cur=PR.find(p=>now>=w[p.k][0]&&now<w[p.k][1]),done=PR.filter(p=>r[p.k]).le
 const wk=weekStats(id,weekStart(today)),won=wk.ch.filter(c=>c.won).length,nb=brec(id,today).length;
 let ql=null;try{ql=JSON.parse(localStorage.getItem('salah-ql')||'{}')[id]}catch(e){}
 const tile=(s,title,sub,extra)=>`<a class="tile anim ${s==='rewards'?'wide':''}" href="${secHref(id,s)}" style="--tc:${TC[s]}"><span class="ti">${TI[s]}</span><span class="tt"><b>${title}</b><small>${sub}</small></span>${extra||''}</a>`;
-return `<div class="top">${owner==='parents'?`<a class="back" href="#parents" aria-label="رجوع">${arrowSvg}</a>`:''}<h1 style="color:var(--k)">هلا ${K.n}!<small class="h1s">صلاتي نور</small></h1>${owner==='parents'?'':gearBtn}</div>
+return `<div class="top">${owner==='parents'?`<a class="back" href="#parents" aria-label="رجوع">${arrowSvg}</a>`:''}<h1 style="color:var(--k)">هلا ${K.n}!<small class="h1s">واحة النور</small></h1>${owner==='parents'?'':gearBtn}</div>
 ${ptsCard(id)}
 ${dayCard(id)}
 <div class="hub">
