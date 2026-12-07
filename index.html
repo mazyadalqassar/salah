@@ -340,6 +340,11 @@ const KEY='5f98fc9ca5c29325';
 let KV={},kvq={};try{KV=JSON.parse(localStorage.getItem('salah-kv')||'{}');kvq=JSON.parse(localStorage.getItem('salah-kvq')||'{}')}catch(e){}
 const kvLocal=()=>{try{localStorage.setItem('salah-kv',JSON.stringify(KV));localStorage.setItem('salah-kvq',JSON.stringify(kvq))}catch(e){}};
 const kget=(kid,k)=>KV[kid+'|'+k]||{};
+const ADJ_PTS=5;
+const ADJ_WHY={m:['ما سمع الكلام','تهاون بالصلاة','إزعاج أو ضرب','كذب','تأخر على النوم','زيادة وقت الجهاز','سلوك مو زين'],p:['ساعد في البيت','تعامل حلو مع إخوانه','اجتهد في دراسته','صدق وأمانة','مبادرة منه من نفسه','سلوك ممتاز']};
+const adjList=kid=>kget(kid,'p_adj').l||[];
+const adjPlus=kid=>adjList(kid).filter(x=>x.v>0).reduce((a,x)=>a+x.v,0);
+const adjMinus=kid=>adjList(kid).filter(x=>x.v<0).reduce((a,x)=>a-x.v,0);
 function kput(kid,k,obj){const id=kid+'|'+k;KV[id]=obj;kvq[id]={kid,k,v:JSON.stringify(obj)};kvLocal();flush()}
 async function kvFlush(){for(const id of Object.keys(kvq)){const r=kvq[id];let tk='';try{tk=localStorage.getItem('salah-tok')||''}catch(e){}
 const res=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:KEY,action:'kset',kid:r.kid,k:r.k,v:r.v,tok:tk}),redirect:'follow'});const j=await res.json();if(!j.ok)throw new Error(j.error||'err');if(kvq[id]===r)delete kvq[id]}kvLocal()}
@@ -470,7 +475,7 @@ function achOf(kid){const key=kid+'|'+Object.keys(data).length+'|'+JSON.stringif
 const s=achStats(kid);s.k=kid;const v={};for(const a in ACH){const val=ACH[a].f(s),goal=ACH[a].g(kid);v[a]={val:Math.min(val,goal),goal,ok:val>=goal}}achCache[kid]={key,v};return v}
 const gdn=kid=>{const g=kget(kid,'gdn'),own=g.own||{};return{v:2,pet:g.pet||'cat',col:g.col||'def',own,free:g.free||(g.v?{}:{...own}),eq:g.eq||{},on:g.on||{},pk:g.pk||0,seen:g.seen||{}}};
 const gCost=k=>{if(k.startsWith('col:'))return G_COL_COST;const a=G_ACC.find(x=>x[1]===k);if(a)return a[4];const i=G_ITEMS.find(x=>x[0]===k);return i?i[3]:0};
-const gSpent=kid=>0; // النقاط ما تنصرف على الحديقة
+const gSpent=kid=>adjMinus(kid); // النقاط ما تنصرف على الحديقة
 function frEarned(kid){const F=FR(kid);let t=F.gift;for(const id in data){const r=data[id];if(r&&r.kid===kid&&r.day>=FR_START)for(const p of PR)t+=r[p.k]==='on'?F.on:r[p.k]==='late'?F.late:0}
 const ad=kget(kid,'adk').d||{};for(const d in ad)if(d>=FR_START)t+=String(ad[d]).length*F.adk;
 const D=hzDone(kid);for(const n in D)if(D[n].p&&(D[n].d||'')>=FR_START)t+=F.sur;
@@ -479,7 +484,7 @@ const frSpent=kid=>{const g=gdn(kid);return Object.keys(g.own).filter(k=>!g.free
 const frBal=kid=>gdn(kid).pk-frSpent(kid);
 const frTree=kid=>Math.max(0,frEarned(kid)-gdn(kid).pk);
 const isOwn=(g,k,kid)=>g.own[k]||(gCost(k)==='A'&&achOf(kid)[k]&&achOf(kid)[k].ok);
-const extraPts=kid=>hifzPts(kid)+adkPts(kid)+lstPts(kid);
+const extraPts=kid=>hifzPts(kid)+adkPts(kid)+lstPts(kid)+adjPlus(kid);
 function gOnTime(kid){let n=0;for(const id in data){const r=data[id];if(r&&r.kid===kid)for(const p of PR)if(r[p.k]==='on')n++}return n}
 function gState(kid){const now=Date.now(),today=prayerDay(now),n=gOnTime(kid),ST=EZ(kid)?G_STAGES.map(x=>Math.ceil(x/2)):G_STAGES;let stage=0;while(stage+1<ST.length&&n>=ST[stage+1])stage++;
 let due=0,got=0;for(let i=0;i<3;i++){const d=shift(today,-i),w=windows(d),r=rec(kid,d);for(const p of PR)if(w[p.k][0]<=now&&!(EZ(kid)&&p.k==='fajr')){due++;got+=r[p.k]==='on'?1:r[p.k]==='late'?.6:0}}
@@ -628,7 +633,17 @@ for(const c of w.ch){const k=kid+'_'+ws+'_'+c.id;if(c.won&&!seen[k]){seen[k]=1;t
 function showWin(c){document.getElementById('winBox').innerHTML=`<div style="width:70px;height:70px;margin:0 auto">${star()}</div><h2>مبروك! خلّصت تحدي «${c.t}»</h2><b>+${c.rw}</b><p>نقطة زيادة لك هالأسبوع</p><button data-close>يا سلام!</button>`;document.getElementById('win').classList.add('open');lastTap=[innerWidth/2,innerHeight/2];burst('big');chime('win');setTimeout(()=>burst('big'),600)}
 let awSeen={};try{awSeen=JSON.parse(localStorage.getItem('salah-aw')||'{}')}catch(e){}
 let awCur=null,awTimer=0,awAudio=null,awPreview=false;
-function checkAwards(){if(!KIDS[view]||owner!==view||awCur||sheet.classList.contains('open'))return;const a=AWARDS.find(x=>x.kid===view&&!awSeen[x.id]);if(a)showAward(a)}
+let adjSeen={};try{adjSeen=JSON.parse(localStorage.getItem('salah-adj')||'{}')}catch(e){}
+function checkAdj(){const un=adjList(view).filter(x=>!adjSeen[view+'|'+x.i]);if(!un.length)return false;const K=KIDS[view],neg=un.filter(x=>x.v<0),pos=un.filter(x=>x.v>0),mt=neg.reduce((a,x)=>a-x.v,0),pt=pos.reduce((a,x)=>a+x.v,0),row=x=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:10px 12px;margin:6px 0;border-radius:14px;background:${x.v<0?'#fdecea':'#e8f7ee'};color:${x.v<0?'#b3261e':'#157a43'};font-weight:800"><span>${x.v<0?'−':'+'}${arNum(Math.abs(x.v))}</span><span>${x.r||(x.v<0?'سلوك مو زين':'سلوك طيب')}</span></div>`;
+sheetIn.dataset.adjids=un.map(x=>x.i).join(',');
+sheetIn.innerHTML=neg.length?`<div style="text-align:center"><div style="font-size:60px">⚠️</div><h2 style="color:#b3261e;margin:4px 0">يا ${K.n}.. انخصم منك ${arNum(mt)} نقاط!</h2><p style="margin:6px 0">${mt>=10?'ضاعت عليك نقاط كثيرة':'ضاعت عليك الفرصة'} 😔 كانت راح تقرّبك من جوائزك${pt?`، بس جاك بعد +${arNum(pt)} نقاط`:''}.</p></div>${un.map(row).join('')}<p class="note" style="text-align:center">رصيدك الحين ${arNum(balance(view))} نقطة. اليوم يوم جديد، وصلاتك وسلوكك الطيب يرجّعون النقاط 💪</p><button class="btn" data-adjsee style="width:100%;min-height:54px;font-size:18px;margin-top:8px">فهمت، بصلّح تصرفي</button>`:`<div style="text-align:center"><div style="font-size:60px">🎉</div><h2 style="color:#157a43;margin:4px 0">عفية يا ${K.n}! +${arNum(pt)} نقاط إضافية</h2></div>${un.map(row).join('')}<p class="note" style="text-align:center">رصيدك الحين ${arNum(balance(view))} نقطة</p><button class="btn" data-adjsee style="width:100%;min-height:54px;font-size:18px;margin-top:8px">شكراً!</button>`;
+sheet.classList.add('open');return true}
+document.addEventListener('click',e=>{const sb=e.target.closest('[data-adjsee]');if(sb){(sheetIn.dataset.adjids||'').split(',').forEach(i=>{if(i)adjSeen[view+'|'+i]=1});try{localStorage.setItem('salah-adj',JSON.stringify(adjSeen))}catch(x){}closeSheet();render(true);return}
+const op=e.target.closest('[data-adjopen]');if(op&&owner==='parents'){const sg=op.dataset.adjopen,m=sg==='m',id=view;sheetIn.innerHTML=`<h2 style="text-align:center;color:${m?'#b3261e':'#157a43'}">${m?'خصم':'إضافة'} ${ADJ_PTS} نقاط لـ${KIDS[id].n}</h2><p class="note" style="text-align:center">اختاروا السبب، وتقدرون تكررونها أكثر من مرة</p><div style="display:grid;gap:8px;margin-top:10px">${ADJ_WHY[sg].map((t,i)=>`<button class="btn ${m?'no':''}" data-adj="${sg}${i}" style="min-height:50px;font-size:16px">${m?'−':'+'}${ADJ_PTS} · ${t}</button>`).join('')}<button class="btn ghost" data-adj="${sg}x" style="min-height:50px">${m?'−':'+'}${ADJ_PTS} · بدون سبب</button><button class="btn ghost" data-close-sheet style="min-height:46px">إلغاء</button></div>`;sheet.classList.add('open');return}
+const ad=e.target.closest('[data-adj]');if(ad&&owner==='parents'){const id=view,sg=ad.dataset.adj[0],k=ad.dataset.adj.slice(1),A=JSON.parse(JSON.stringify(kget(id,'p_adj')));A.l=A.l||[];A.l.push({i:Date.now().toString(36)+Math.random().toString(36).slice(2,5),d:prayerDay(Date.now()),v:sg==='m'?-ADJ_PTS:ADJ_PTS,r:k==='x'?'':ADJ_WHY[sg][+k]});kput(id,'p_adj',A);closeSheet();render(true);return}
+const un=e.target.closest('[data-adjundo]');if(un&&owner==='parents'){const id=view,A=JSON.parse(JSON.stringify(kget(id,'p_adj')));A.l=(A.l||[]).filter(x=>x.i!==un.dataset.adjundo);kput(id,'p_adj',A);render(true);return}
+if(e.target.closest('[data-close-sheet]')){closeSheet()}});
+function checkAwards(){if(!KIDS[view]||owner!==view||awCur||sheet.classList.contains('open'))return;if(checkAdj())return;const a=AWARDS.find(x=>x.kid===view&&!awSeen[x.id]);if(a)showAward(a)}
 function showAward(a,prev){awPreview=!!prev;awCur=a;if(prev)document.documentElement.style.setProperty('--k',KIDS[a.kid].c);awAudio=null;if(API)call({action:'audio',name:a.audio}).then(j=>{if(awCur===a&&j.b64)awAudio=new Audio('data:audio/mpeg;base64,'+j.b64)}).catch(()=>{});const K=KIDS[a.kid],bal=balance(a.kid);
 document.getElementById('awBox').innerHTML=`${prev?'<span class="tag2" style="background:#d4f2df;color:#13703a">تجربة — ما تأثر على العيال</span><br>':''}<span class="tag2">إنجاز جديد 🏆</span><h2>${a.title}</h2>${a.sub?`<p>${a.sub}</p>`:''}<div class="plus">+${a.pts}</div><div class="cnt">رصيدك: <b id="awCnt">${bal-a.pts}</b> نقطة</div><button data-awgo>استلم جائزتك 🎁</button>`;
 document.getElementById('aw').classList.add('open');document.body.classList.add('awOn');try{window.salah3d&&window.salah3d.trophy(true)}catch(e){}}
@@ -756,6 +771,7 @@ function behSec(id){const K=KIDS[id],today=prayerDay(Date.now()),day=shift(today
 return `${secHead(id,P?'سلوك '+K.n:'سلوكياتي')}
 ${dayNav(day,b.length+' من '+BEH.length+' · '+bPts(id,day)+' نقطة')}
 <div class="beh anim">${BEH.map(x=>{const on=b.includes(x.id);return `<${P?'button':'div'} class="bh ${on?'on':''}" ${P?`data-bh="${x.id}"`:''}><span class="bx">${on?tick:''}</span><span class="nm2">${x.t}</span><span class="pp">+${x.p}</span></${P?'button':'div'}>`}).join('')}</div>
+${P?`<div class="sec" style="margin-top:14px">خصم وإضافة نقاط<span>+${adjPlus(id)} · −${adjMinus(id)}</span></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="btn no" data-adjopen="m" style="min-height:54px;font-size:17px">− خصم ${ADJ_PTS} نقاط</button><button class="btn" data-adjopen="p" style="min-height:54px;font-size:17px">+ إضافة ${ADJ_PTS} نقاط</button></div>${adjList(id).slice(-8).reverse().map(x=>`<div class="req" style="margin-top:6px"><span class="gr"><b style="color:${x.v<0?'#b3261e':'#157a43'}">${x.v<0?'−':'+'}${arNum(Math.abs(x.v))}</b> · ${x.r||'بدون سبب'} · ${x.d}</span><button class="btn ghost" data-adjundo="${x.i}" style="min-height:38px;padding:0 12px">تراجع</button></div>`).join('')}`:(adjList(id).length?`<p class="note" style="margin-top:10px">آخر التعديلات: ${adjList(id).slice(-5).reverse().map(x=>(x.v<0?'−':'+')+arNum(Math.abs(x.v))+' '+(x.r||'')).join(' · ')}</p>`:'')}
 <p class="note" style="margin-top:8px">${P?'اضغطوا على السلوك عشان تعطونه النقاط أو تشيلونها · غيّروا اليوم من الأسهم فوق':'بابا وماما يعطونك نقاط السلوك الطيب كل يوم'}</p>`}
 
 function rewardsSec(id){const today=prayerDay(Date.now()),wk=weekStats(id,weekStart(today));
