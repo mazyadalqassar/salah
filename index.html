@@ -667,6 +667,7 @@ ${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#fff" stroke="va
 let view='home',off=0;
 const app=document.getElementById('app'),sheet=document.getElementById('sheet'),sheetIn=document.getElementById('sheetIn');
 let owner=null;try{owner=localStorage.getItem('salah-owner')}catch(e){}
+let asKid=null;try{asKid=sessionStorage.getItem('salah-as')}catch(e){}if(owner==='parents'&&asKid&&KIDS[asKid])owner=asKid;else asKid=null; // وضع «العب كـ…»: يشتغل بس لين يتسكّر التطبيق
 const setOwner=o=>{owner=o;try{o?localStorage.setItem('salah-owner',o):localStorage.removeItem('salah-owner')}catch(e){}};
 function route(){let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}const[a,b]=h.split('/');
 if(!owner){view='home';sec='hub'}else if(owner==='parents'){view=KIDS[a]?a:'parents';sec=KIDS[a]&&SECS[b]?b:'hub'}else{view=owner;sec=SECS[a]?a:'hub'}
@@ -721,7 +722,7 @@ const cur=PR.find(p=>now>=w[p.k][0]&&now<w[p.k][1]),done=PR.filter(p=>r[p.k]).le
 const wk=weekStats(id,weekStart(today)),won=wk.ch.filter(c=>c.won).length,nb=brec(id,today).length;
 let ql=null;try{ql=JSON.parse(localStorage.getItem('salah-ql')||'{}')[id]}catch(e){}
 const tile=(s,title,sub,extra)=>`<a class="tile anim ${s==='rewards'?'wide':''}" href="${secHref(id,s)}" style="--tc:${TC[s]}"><span class="ti">${TI[s]}</span><span class="tt"><b>${title}</b><small>${sub}</small></span>${extra||''}</a>`;
-return `<div class="top">${owner==='parents'?`<a class="back" href="#parents" aria-label="رجوع">${arrowSvg}</a>`:''}<h1 style="color:var(--k)">هلا ${K.n}!<small class="h1s">واحة النور</small></h1>${owner==='parents'?'':gearBtn}</div>
+return `<div class="top">${owner==='parents'?`<a class="back" href="#parents" aria-label="رجوع">${arrowSvg}</a>`:''}<h1 style="color:var(--k)">هلا ${K.n}!<small class="h1s">واحة النور</small></h1>${owner==='parents'?`<button class="gear" data-play="${id}" aria-label="خلّ ${K.n} تلعب" title="خلّ ${K.n} تلعب" style="font-size:22px">🎮</button>`:gearBtn}</div>
 ${ptsCard(id)}
 ${dayCard(id)}
 <div class="hub">
@@ -986,8 +987,8 @@ call({action:'auth',pin}).then(j=>{try{localStorage.setItem('salah-tok',j.tok)}c
 let padBusyFlag=false;function padBusy(b){padBusyFlag=b;const d=sheetIn.querySelector('.pad');if(d)d.style.opacity=b?'.4':'';const p=sheetIn.querySelector('p');if(p&&b)p.textContent='جاري التحقق…'}
 function toastLock(pk,s){const b=app.querySelector(`[data-p="${pk}"] .st`);if(b){b.textContent='باقي '+dur(s-Date.now());setTimeout(render,1800)}}
 function burst(kind){if(window.salah3d&&window.salah3d.burst(lastTap[0],lastTap[1],kind))return;const b=document.getElementById('burst');b.innerHTML=[...Array(14)].map((_,i)=>{const a=i/14*Math.PI*2,r=120+Math.random()*80;return `<i style="left:50%;top:55%;--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px">${star()}</i>`}).join('');setTimeout(()=>b.innerHTML='',1100)}
-app.addEventListener('click',e=>{if(KIDS[view]&&secClick(e))return;const ow=e.target.closest('[data-own]');if(ow){const id=ow.dataset.own;openPad(id==='parents'?'جهاز الوالدين':'جهاز '+KIDS[id].n,()=>{setOwner(id);location.hash='';route()});return}
-if(e.target.closest('[data-gear]')){openPad('تغيير صاحب الجهاز',()=>{setOwner(null);location.hash='';route()});return}
+app.addEventListener('click',e=>{const pl=e.target.closest('[data-play]');if(pl&&owner==='parents'){const id=pl.dataset.play;if(KIDS[id]){asKid=id;try{sessionStorage.setItem('salah-as',id)}catch(x){}owner=id;location.hash='';route()}return}if(KIDS[view]&&secClick(e))return;const ow=e.target.closest('[data-own]');if(ow){const id=ow.dataset.own;openPad(id==='parents'?'جهاز الوالدين':'جهاز '+KIDS[id].n,()=>{setOwner(id);location.hash='';route()});return}
+if(e.target.closest('[data-gear]')){if(asKid){const k=asKid;openPad('الرجوع لجهاز الوالدين',()=>{asKid=null;try{sessionStorage.removeItem('salah-as')}catch(x){}owner='parents';location.hash='#'+k;route()});return}openPad('تغيير صاحب الجهاز',()=>{setOwner(null);location.hash='';route()});return}
 const rf=e.target.closest('[data-refresh]');if(rf){rf.textContent='جاري التحديث…';sync();return}
 const bh=e.target.closest('[data-bh]');if(bh&&owner==='parents'&&KIDS[view]){btoggle(view,shift(prayerDay(Date.now()),-off),bh.dataset.bh);return}
 const rb=e.target.closest('[data-rw]');if(rb){askReward(rb.dataset.rw);return}
