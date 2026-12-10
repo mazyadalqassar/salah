@@ -791,14 +791,14 @@ L.addEventListener('pointermove',e=>{if(!sw)return;const dx=e.clientX-sx,dy=e.cl
 L.addEventListener('pointerup',()=>{sw=false});L.style.touchAction='none';
 reset();draw();msg('SNAKE<small>اضغط ٥ أو المس الشاشة للبدء</small>')}
 
-/* ---------- كرة أحمد (لعبة تسلية: دريبل لين الجول) ---------- */
+/* ---------- لعبة الكرة (لعبة تسلية: دريبل لين الجول) ---------- */
 const BLW=360,BLH=540;let bl=null;
 const blBest=id=>{try{return (JSON.parse(localStorage.getItem('salah-bl')||'{}')[id])||0}catch(e){return 0}};
 function blSaveBest(id,v){try{const o=JSON.parse(localStorage.getItem('salah-bl')||'{}');if(v>(o[id]||0)){o[id]=v;localStorage.setItem('salah-bl',JSON.stringify(o))}}catch(e){}}
-function ballSec(id){return `${secHead(id,'كرة أحمد')}
+function ballSec(id){return `${secHead(id,'لعبة الكرة')}
 <div class="bl anim"><div class="bl-hd"><span>⚽ <b id="blG">0</b></span><span>مستوى <b id="blL">1</b></span><span id="blH">❤️❤️❤️</span><span>أفضل <b id="blB">${blBest(id)}</b></span></div>
 <div class="bl-box"><canvas id="blC" width="${BLW}" height="${BLH}"></canvas><div class="bl-msg" id="blM"></div></div></div>
-<p class="note" style="margin-top:10px">حرّك أحمد بإصبعك: المس الملعب واسحب باتجاه اللي تبيه، وجيب الكرة لين الجول وتجاوز المدافعين والحارس 🥅<br>لعبة للتسلية بس، وما تعطي نقاط.</p>`}
+<p class="note" style="margin-top:10px">حرّك اللاعب بإصبعك: المس الملعب واسحب باتجاه اللي تبيه، وجيب الكرة لين الجول وتجاوز المدافعين والحارس 🥅<br>لعبة للتسلية بس، وما تعطي نقاط.</p>`}
 function blStop(){if(!bl)return;cancelAnimationFrame(bl.raf);document.removeEventListener('keydown',bl.kd);document.removeEventListener('keyup',bl.ku);document.removeEventListener('visibilitychange',bl.vc);bl=null}
 function blMount(){blStop();const cv=document.getElementById('blC');if(!cv)return;const id=view,cx=cv.getContext('2d'),KC=KIDS[id].c,W=BLW,H=BLH,GX0=120,GX1=240,GY=44,
 G={st:'ready',p:{x:W/2,y:H-70,vx:0,vy:0},b:{x:W/2,y:H-92},df:[],kp:{x:W/2,dir:1},g:0,lv:1,lives:3,drag:null,keys:{},last:0,raf:0,fx:0,fxT:''};bl=G;
@@ -842,7 +842,7 @@ G.kd=e=>{if(sec!=='ball')return;if(/^(Arrow|[wasd]$|[2468]$)/.test(e.key)){e.pre
 document.addEventListener('keydown',G.kd);document.addEventListener('keyup',G.ku);
 G.vc=()=>{if(document.hidden&&G.st==='run'){G.st='pause';msg('وقفة<small>المس الشاشة تكمّل</small>')}};document.addEventListener('visibilitychange',G.vc);
 const st0=start;start=function(){if(G.st==='pause'){G.st='run';msg('');G.last=performance.now();return}st0()};
-spawn();hud();msg('كرة أحمد ⚽<small>المس الملعب واسحب لتحرّك اللاعب · أوصل الجول!</small>');G.raf=requestAnimationFrame(loop)}
+spawn();hud();msg('لعبة الكرة ⚽<small>المس الملعب واسحب لتحرّك اللاعب · أوصل الجول!</small>');G.raf=requestAnimationFrame(loop)}
 function kidView(id){const K=KIDS[id];document.documentElement.style.setProperty('--k',K.c);
 return sec==='prayer'?prayerSec(id):sec==='beh'?behSec(id):sec==='dhikr'?dhikrSec(id):sec==='quran'?quranSec(id):sec==='rewards'?rewardsSec(id):sec==='garden'?gardenSec(id):sec==='hifz'?hifzSec(id):sec==='snake'?snakeSec(id):sec==='ball'?ballSec(id):hubSec(id)}
 
@@ -861,7 +861,7 @@ ${tile('beh','السلوكيات',owner==='parents'?`قيّموا سلوك ال�
 ${tile('dhikr','الأذكار',`الصباح ${adkDone(id,today,'m')?'✓':'○'} · المساء ${adkDone(id,today,'e')?'✓':'○'}<br>والعدّاد: ${dzTotal(id,today)} ذكر`)}
 ${tile('quran','القرآن الكريم',LST(id)?`🎧 اسمعي وخذي نقاط وثمار<br>اليوم سمعتي ${arNum(lstDay(id,today))} آية`:ql&&ql.page?`آخر صفحة: ${arNum(ql.page)}${ql.name?' · '+ql.name:''}<br>الأجزاء ٢٦–٣٠`:'الأجزاء الخمسة الأخيرة<br>من ٢٦ إلى ٣٠')}
 ${hubExtra(id,tile)}
-${tile('ball','كرة أحمد',`سجّل جول وتجاوز المدافعين ⚽<br>أفضل نتيجة: ${blBest(id)} جول`)}
+${tile('ball','لعبة الكرة',`سجّل جول وتجاوز المدافعين ⚽<br>أفضل نتيجة: ${blBest(id)} جول`)}
 ${tile('snake','سنيك',`لعبة التسلية القديمة 🐍<br>أفضل نتيجة: ${snkBest(id)}`)}
 ${tile('rewards','التحديات والجوائز',`رصيدي ${balance(id)} نقطة · فزت بـ ${won} من ${CH.length} تحديات هالأسبوع`)}
 </div>
