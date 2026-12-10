@@ -299,6 +299,16 @@ body{background:radial-gradient(120% 70% at 85% -10%,color-mix(in srgb,var(--k) 
 .gpick{position:absolute;bottom:12px;inset-inline:50% auto;transform:translateX(50%);min-height:52px;padding:0 22px;border-radius:99px;border:0;background:#e8402a;color:#fff;font-weight:800;font-size:18px;box-shadow:0 8px 20px -8px #7a1a08;animation:gbob 1.6s ease-in-out infinite}
 @keyframes gbob{50%{transform:translateX(50%) translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){.gpick{animation:none}}
+
+.nokia{max-width:340px;margin:8px auto 0;padding:14px 14px 18px;border-radius:38px 38px 46px 46px;background:linear-gradient(160deg,#35508f,#1f2f5c);box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.18);direction:ltr}
+.nk-top{display:flex;justify-content:center;padding:2px 0 10px}.nk-spk{width:64px;height:7px;border-radius:5px;background:rgba(0,0,0,.45)}
+.nk-lcd{position:relative;background:#c5d7a0;border-radius:12px;padding:8px;border:4px solid #14203f;box-shadow:inset 0 0 14px rgba(0,0,0,.35)}
+.nk-hd{display:flex;justify-content:space-between;font:800 13px/1 ui-monospace,Menlo,Consolas,monospace;color:#1f3317;padding:0 2px 6px;letter-spacing:.5px;border-bottom:3px solid #1f3317;margin-bottom:6px}.nk-hd b{font-weight:900}
+.nk-lcd canvas{width:100%;display:block;image-rendering:pixelated}
+.nk-msg{position:absolute;inset:34px 8px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:900 24px ui-monospace,Menlo,Consolas,monospace;color:#1f3317;background:rgba(197,215,160,.72);pointer-events:none;direction:rtl}.nk-msg:empty{display:none}.nk-msg small{font:800 13px system-ui,sans-serif;margin-top:6px;padding:0 10px}
+.nk-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px;padding:0 6px}
+.nk{height:54px;border-radius:30px/24px;background:linear-gradient(#e7e9ee,#aeb3c1);color:#1d2433;display:grid;justify-items:center;align-content:center;box-shadow:0 3px 0 #6c7390,0 5px 6px rgba(0,0,0,.35);touch-action:manipulation;user-select:none}.nk:active{transform:translateY(2px);box-shadow:0 1px 0 #6c7390}
+.nk b{font:900 21px/1 system-ui,sans-serif}.nk i{font-style:normal;font-size:10px;color:#3d4660;margin-top:1px}.nk.mid{background:linear-gradient(#bde0ff,#6fb0e8)}
 </style>
 </head>
 <body>
@@ -554,7 +564,7 @@ if(x=t('[data-gpick]')){gPick();return true}
 if(x=t('[data-hz]')){const n=+x.dataset.hz;if(owner==='parents'){hzSheet(n);return true}
 if(n>=46){hzGo=n;location.hash=secHref(view,'quran')}else{hzMsg='سورة '+SUR[n][0]+' سمّعها عند بابا أو ماما وهم يعلّمون عليها ★';const m=document.getElementById('hzMsg');if(m){m.textContent=hzMsg;m.scrollIntoView({block:'center',behavior:'smooth'})}}return true}
 return false}
-function featAfter(){if(sec==='garden'&&KIDS[view])gMount();else{try{window.garden3d&&window.garden3d.stop()}catch(e){}}
+function featAfter(){if(sec==='snake'&&KIDS[view])snkMount();else snkStop();if(sec==='garden'&&KIDS[view])gMount();else{try{window.garden3d&&window.garden3d.stop()}catch(e){}}
 if(sec!=='hifz')hzMsg='';
 if(sec==='quran'&&hzGo&&QD&&KIDS[view]){const n=hzGo;hzGo=null;const pg=QFIRST[n+':1'];if(pg){if(qJuz!==pageJuz(pg))qJuz=pageJuz(pg);qGoPage(pg)}}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hzset]');if(!b)return;const n=+sheetIn.dataset.hz;closeSheet();hzSet(n,b.dataset.hzset);render(true)});
@@ -713,7 +723,7 @@ function home(){return `<div class="top"><h1>واحة النور</h1></div>
 <p class="note">أوقات الصلاة تقريبية حسب مدينة الكويت</p>`}
 
 /* ---------- kid page: hub + sections ---------- */
-const SECS={prayer:1,beh:1,dhikr:1,quran:1,rewards:1,garden:1,hifz:1};
+const SECS={prayer:1,beh:1,dhikr:1,quran:1,rewards:1,garden:1,hifz:1,snake:1};
 let sec='hub';
 const hubHref=id=>owner==='parents'?'#'+id:'#';
 const secHref=(id,s)=>owner==='parents'?`#${id}/${s}`:`#${s}`;
@@ -732,10 +742,52 @@ beh:`<svg viewBox="0 0 48 48" width="100%" height="100%"><path d="M24 42S5 31 5 
 dhikr:`<svg viewBox="0 0 48 48" width="100%" height="100%">${[...Array(16)].map((_,i)=>{const a=i/16*2*Math.PI;return `<circle cx="${(24+14*Math.sin(a)).toFixed(1)}" cy="${(20-14*Math.cos(a)).toFixed(1)}" r="3.3" fill="#fff" opacity="${i===8?1:.9}"/>`}).join('')}<path d="M24 37v5" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M20 47l4-6 4 6z" fill="#fff"/></svg>`,
 quran:`<svg viewBox="0 0 48 48" width="100%" height="100%"><path d="M24 13c-5-4-12-4-19-2v28c7-2 14-2 19 2 5-4 12-4 19-2V11c-7-2-14-2-19 2z" fill="#fff"/><path d="M24 13v28" style="stroke:var(--tc)" stroke-width="2"/><path d="M9 18c4-1 8-1 11 1M9 24c4-1 8-1 11 1M9 30c4-1 8-1 11 1M28 19c3-2 7-2 11-1M28 25c3-2 7-2 11-1M28 31c3-2 7-2 11-1" style="stroke:var(--tc)" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".55"/></svg>`,
 rewards:`<svg viewBox="0 0 24 24" width="100%" height="100%"><rect x="3" y="9" width="18" height="12" rx="2" fill="#fff"/><rect x="2" y="7" width="20" height="4" rx="1.5" fill="#fff" opacity=".85"/><rect x="11" y="7" width="2" height="14" style="fill:var(--tc)"/><path d="M12 7c-2-4-6-4-6-1.5S10 7 12 7zm0 0c2-4 6-4 6-1.5S14 7 12 7z" fill="none" stroke="#fff" stroke-width="1.8"/></svg>`};
-const TC={prayer:'#1676a8',beh:'#e2557b',dhikr:'#1f9d55',quran:'#7a4ea3',rewards:'#e48a17',garden:'#5a9a1f',hifz:'#b8860b'};Object.assign(TI,TI_X);
+const TC={snake:'#3d7d3a',prayer:'#1676a8',beh:'#e2557b',dhikr:'#1f9d55',quran:'#7a4ea3',rewards:'#e48a17',garden:'#5a9a1f',hifz:'#b8860b'};Object.assign(TI,TI_X);TI.snake=`<svg viewBox="0 0 48 48" width="100%" height="100%"><path d="M10 36h20a6 6 0 0 0 0-12H18a6 6 0 0 1 0-12h20" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="36" y="8" width="6" height="6" fill="#fff"/></svg>`;
 
+
+/* ---------- سنيك (لعبة تسلية على طريقة الجوالات القديمة) ---------- */
+const SNK={W:16,H:12,C:20};let snk=null;
+const snkBest=id=>{try{return (JSON.parse(localStorage.getItem('salah-snk')||'{}')[id])||0}catch(e){return 0}};
+function snkSaveBest(id,v){try{const o=JSON.parse(localStorage.getItem('salah-snk')||'{}');if(v>(o[id]||0)){o[id]=v;localStorage.setItem('salah-snk',JSON.stringify(o))}}catch(e){}}
+function snakeSec(id){const K=KIDS[id],key=(n,sub,cls)=>`<button class="nk ${cls||''}" data-sk="${n}" aria-label="${n}"><b>${n}</b>${sub?`<i>${sub}</i>`:''}</button>`;
+return `${secHead(id,'سنيك')}
+<div class="nokia anim"><div class="nk-top"><span class="nk-spk"></span></div>
+<div class="nk-lcd"><div class="nk-hd"><span>SCORE <b id="snkS">0000</b></span><span>LV <b id="snkL">1</b></span><span>HI <b id="snkB">${String(snkBest(id)).padStart(4,'0')}</b></span></div><canvas id="snkC" width="${SNK.W*SNK.C}" height="${SNK.H*SNK.C}"></canvas><div class="nk-msg" id="snkM"></div></div>
+<div class="nk-pad">${key('1')}${key('2','▲')}${key('3')}${key('4','◄')}${key('5','■','mid')}${key('6','►')}${key('7')}${key('8','▼')}${key('9')}${key('*')}${key('0')}${key('#')}</div></div>
+<p class="note" style="margin-top:10px">٢ فوق · ٨ تحت · ٤ يسار · ٦ يمين · ٥ تبدأ أو توقّف. وتقدر تسحب بإصبعك على الشاشة 🐍<br>لعبة للتسلية بس، وما تعطي نقاط.</p>`}
+function snkStop(){if(!snk)return;clearInterval(snk.t);document.removeEventListener('keydown',snk.kd);document.removeEventListener('visibilitychange',snk.vc);snk=null}
+function snkMount(){snkStop();const cv=document.getElementById('snkC');if(!cv)return;const id=view,cx=cv.getContext('2d'),{W,H,C}=SNK,
+G={id,cv,cx,st:'ready',sn:[],dir:[1,0],q:[],food:null,sc:0,lv:1,t:null,flash:0};snk=G;
+const $=i=>document.getElementById(i),msg=t=>{const m=$('snkM');if(m)m.innerHTML=t||''},pad=n=>String(n).padStart(4,'0');
+const BG='#c5d7a0',FG='#1f3317',FD='#b4c78f';
+function draw(){cx.fillStyle=BG;cx.fillRect(0,0,W*C,H*C);cx.fillStyle=FD;for(let x=0;x<W;x++)for(let y=0;y<H;y++)cx.fillRect(x*C+8,y*C+8,4,4);
+cx.fillStyle=FG;G.sn.forEach((p,i)=>{cx.fillRect(p[0]*C+1,p[1]*C+1,C-2,C-2);if(i===0){cx.fillStyle=BG;const d=G.dir;cx.fillRect(p[0]*C+(d[0]>0?12:d[0]<0?4:4),p[1]*C+(d[1]>0?12:d[1]<0?4:5),3,3);if(d[1])cx.fillRect(p[0]*C+12,p[1]*C+(d[1]>0?12:4),3,3);else cx.fillRect(p[0]*C+(d[0]>0?12:4),p[1]*C+12,3,3);cx.fillStyle=FG}});
+if(G.food){const f=G.food,x=f[0]*C,y=f[1]*C;cx.fillRect(x+7,y+2,6,16);cx.fillRect(x+2,y+7,16,6);cx.fillStyle=BG;cx.fillRect(x+8,y+8,4,4);cx.fillStyle=FG}
+cx.strokeStyle=FG;cx.lineWidth=3;cx.strokeRect(1.5,1.5,W*C-3,H*C-3);
+if(G.flash%2===1){cx.fillStyle='rgba(31,51,23,.35)';cx.fillRect(0,0,W*C,H*C)}}
+function put(){let f;do{f=[Math.floor(Math.random()*W),Math.floor(Math.random()*H)]}while(G.sn.some(p=>p[0]===f[0]&&p[1]===f[1]));G.food=f}
+function reset(){G.sn=[[5,6],[4,6],[3,6]];G.dir=[1,0];G.q=[];G.sc=0;G.lv=1;G.flash=0;put();hud()}
+function hud(){const s=$('snkS'),l=$('snkL'),b=$('snkB');if(s)s.textContent=pad(G.sc);if(l)l.textContent=G.lv;if(b)b.textContent=pad(Math.max(snkBest(id),G.sc))}
+const speed=()=>Math.max(70,200-(G.lv-1)*16);
+function run(){clearInterval(G.t);G.t=setInterval(tick,speed())}
+function start(){if(G.st==='over'||G.st==='ready')reset();G.st='run';msg('');run()}
+function pause(){G.st='pause';clearInterval(G.t);msg('PAUSE<small>اضغط ٥ تكمّل</small>')}
+function over(){G.st='over';clearInterval(G.t);snkSaveBest(id,G.sc);hud();let n=0;const f=setInterval(()=>{G.flash=++n;draw();if(n>5){clearInterval(f);G.flash=0;draw();msg(`GAME OVER<small>نتيجتك ${G.sc} · اضغط ٥ تلعب من جديد</small>`)}},140)}
+function tick(){const d=G.q.length?G.q.shift():G.dir;G.dir=d;const h=G.sn[0],n=[h[0]+d[0],h[1]+d[1]];
+if(n[0]<0||n[1]<0||n[0]>=W||n[1]>=H||G.sn.slice(0,-1).some(p=>p[0]===n[0]&&p[1]===n[1]))return over();
+G.sn.unshift(n);if(G.food&&n[0]===G.food[0]&&n[1]===G.food[1]){G.sc+=7;const lv=1+Math.floor(G.sc/42);if(lv!==G.lv){G.lv=lv;run()}hud();put();try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}else G.sn.pop();draw()}
+function turn(dx,dy){if(G.st==='ready'||G.st==='over'){return}if(G.st==='pause')return;const last=G.q.length?G.q[G.q.length-1]:G.dir;if(last[0]===dx&&last[1]===dy||last[0]===-dx&&last[1]===-dy)return;if(G.q.length<2)G.q.push([dx,dy])}
+function key(k){if(k==='5'){G.st==='run'?pause():start();return}if(G.st==='ready'||G.st==='over'){return}
+if(k==='2')turn(0,-1);else if(k==='8')turn(0,1);else if(k==='4')turn(-1,0);else if(k==='6')turn(1,0)}
+document.querySelectorAll('[data-sk]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();key(b.dataset.sk)}));
+G.kd=e=>{if(sec!=='snake')return;const m={ArrowUp:'2',ArrowDown:'8',ArrowLeft:'4',ArrowRight:'6',w:'2',s:'8',a:'4',d:'6',W:'2',S:'8',A:'4',D:'6','2':'2','8':'8','4':'4','6':'6','5':'5',' ':'5',Enter:'5'}[e.key];if(m){e.preventDefault();key(m)}};document.addEventListener('keydown',G.kd);
+G.vc=()=>{if(document.hidden&&G.st==='run')pause()};document.addEventListener('visibilitychange',G.vc);
+let sx=0,sy=0,sw=false;const L=cv.parentElement;L.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;sx=e.clientX;sy=e.clientY;sw=true;if(G.st!=='run')key('5')});
+L.addEventListener('pointermove',e=>{if(!sw)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<22)return;sw=false;if(Math.abs(dx)>Math.abs(dy))turn(dx>0?1:-1,0);else turn(0,dy>0?1:-1)});
+L.addEventListener('pointerup',()=>{sw=false});L.style.touchAction='none';
+reset();draw();msg('SNAKE<small>اضغط ٥ أو المس الشاشة للبدء</small>')}
 function kidView(id){const K=KIDS[id];document.documentElement.style.setProperty('--k',K.c);
-return sec==='prayer'?prayerSec(id):sec==='beh'?behSec(id):sec==='dhikr'?dhikrSec(id):sec==='quran'?quranSec(id):sec==='rewards'?rewardsSec(id):sec==='garden'?gardenSec(id):sec==='hifz'?hifzSec(id):hubSec(id)}
+return sec==='prayer'?prayerSec(id):sec==='beh'?behSec(id):sec==='dhikr'?dhikrSec(id):sec==='quran'?quranSec(id):sec==='rewards'?rewardsSec(id):sec==='garden'?gardenSec(id):sec==='hifz'?hifzSec(id):sec==='snake'?snakeSec(id):hubSec(id)}
 
 function hubSec(id){const K=KIDS[id],now=Date.now(),today=prayerDay(now),w=windows(today),r=rec(id,today);
 let next=null;for(const p of PR){if(w[p.k][0]>now){next=p;break}}
@@ -752,6 +804,7 @@ ${tile('beh','السلوكيات',owner==='parents'?`قيّموا سلوك ال�
 ${tile('dhikr','الأذكار',`الصباح ${adkDone(id,today,'m')?'✓':'○'} · المساء ${adkDone(id,today,'e')?'✓':'○'}<br>والعدّاد: ${dzTotal(id,today)} ذكر`)}
 ${tile('quran','القرآن الكريم',LST(id)?`🎧 اسمعي وخذي نقاط وثمار<br>اليوم سمعتي ${arNum(lstDay(id,today))} آية`:ql&&ql.page?`آخر صفحة: ${arNum(ql.page)}${ql.name?' · '+ql.name:''}<br>الأجزاء ٢٦–٣٠`:'الأجزاء الخمسة الأخيرة<br>من ٢٦ إلى ٣٠')}
 ${hubExtra(id,tile)}
+${tile('snake','سنيك',`لعبة التسلية القديمة 🐍<br>أفضل نتيجة: ${snkBest(id)}`)}
 ${tile('rewards','التحديات والجوائز',`رصيدي ${balance(id)} نقطة · فزت بـ ${won} من ${CH.length} تحديات هالأسبوع`)}
 </div>
 <p class="note">${loadNote||(online?'بابا وماما يشوفون تقدمك ✓':'')}</p>`}
@@ -980,7 +1033,7 @@ ${days.map((d,i)=>{const r=rec(id,d);return `<tr><td>${i===0?'اليوم':i===1?
 <p style="text-align:center;margin:14px 0 0"><button class="btn ghost" data-refresh>تحديث ↻</button></p>
 <p class="note">اضغط على اسم أي واحد تفتح صفحته وتقدر تعدّل عليها · ${online?'متصل — يتحدث كل دقيقة من أجهزة العيال':loadNote||'جاري التحميل…'}</p>`}
 
-function render(force){if(sheet.classList.contains('open')||awCur)return;const rk=view+'/'+sec;if(!force&&KIDS[view]&&(sec==='quran'||sec==='dhikr'||sec==='garden')&&app.dataset.rk===rk)return;app.dataset.rk=rk;app.innerHTML=view==='home'?home():view==='parents'?parents():kidView(view);afterRender()}
+function render(force){if(sheet.classList.contains('open')||awCur)return;const rk=view+'/'+sec;if(!force&&KIDS[view]&&(sec==='quran'||sec==='dhikr'||sec==='garden'||sec==='snake')&&app.dataset.rk===rk)return;app.dataset.rk=rk;app.innerHTML=view==='home'?home():view==='parents'?parents():kidView(view);afterRender()}
 
 /* ---------- marking ---------- */
 let pending=null;
